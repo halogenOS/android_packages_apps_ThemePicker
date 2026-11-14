@@ -67,11 +67,14 @@ constructor(
     val activeFamily: StateFlow<String?> = _activeFamily.asStateFlow()
 
     private val _defaultFamily = MutableStateFlow<String?>(null)
-    /** The build-time default font family (e.g. "adwaita-sans"), or `null` if unknown. */
+    /**
+     * The font family provided by the default font package, or the body font family when the
+     * device does not set a default font package. `null` if unknown.
+     */
     val defaultFamily: StateFlow<String?> = _defaultFamily.asStateFlow()
 
-    // Maps font family ID to human-readable display name (e.g. "lato" → "Lato"). The framework
-    // returns only the families shipped in the system image.
+    // Maps the name of each font family provided by a font package preinstalled on the system
+    // image to the label of that package. The framework returns only font packages.
     private val displayNames = MutableStateFlow<Map<String, String>>(emptyMap())
 
     /** The installed families, each with its display name and origin. */
