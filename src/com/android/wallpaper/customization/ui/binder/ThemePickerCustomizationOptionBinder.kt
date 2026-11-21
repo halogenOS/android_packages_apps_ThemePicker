@@ -322,6 +322,8 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 .first { it.first == ThemePickerStyleCustomizationOption.DARK_THEME }
                 .second
                 .requireViewById(R.id.option_entry_switch)
+        // Outlives the collector below, so a collector restarted with the lifecycle replaces it.
+        var optionDarkThemeSwitchBinding: SwitchColorBinder.Binding? = null
         optionColorContrast.setOnClickListener { navigateToColorContrastSettingsActivity.invoke() }
         val backgroundScope =
             CoroutineScope(Dispatchers.IO + Job() + CoroutineName(BACKGROUND_CONTEXT))
@@ -510,6 +512,15 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 launch {
                     optionsViewModel.darkModeViewModel.isDarkMode.collect {
                         optionDarkThemeSwitch.isChecked = it
+                        optionDarkThemeSwitchBinding?.destroy()
+                        optionDarkThemeSwitchBinding =
+                            SwitchColorBinder.bind(
+                                switch = optionDarkThemeSwitch,
+                                isChecked = it,
+                                colorUpdateViewModel = colorUpdateViewModel,
+                                shouldAnimateColor = isOnMainScreen,
+                                lifecycleOwner = lifecycleOwner,
+                            )
                     }
                 }
                 // A click listener, so a tap applies the dark theme and a state update does not.
