@@ -16,7 +16,10 @@
 
 package com.android.wallpaper.customization.ui.binder
 
+import android.content.Context
 import android.content.res.ColorStateList
+import android.graphics.Color
+import android.util.TypedValue
 import androidx.lifecycle.LifecycleOwner
 import com.android.wallpaper.picker.customization.ui.binder.ColorUpdateBinder
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
@@ -45,18 +48,23 @@ object SwitchColorBinder {
         val bindingThumb: ColorUpdateBinder.Binding
         val bindingTrack: ColorUpdateBinder.Binding
         val bindingThumbIcon: ColorUpdateBinder.Binding
+        val disabledAlpha = switch.context.disabledAlpha
         if (isChecked) {
             switch.trackDecorationTintList = ColorStateList.valueOf(COLOR_TRANSPARENT)
             bindingThumb =
                 ColorUpdateBinder.bind(
-                    setColor = { color -> switch.thumbTintList = ColorStateList.valueOf(color) },
+                    setColor = { color ->
+                        switch.thumbTintList = tintDimmedWhenDisabled(color, disabledAlpha)
+                    },
                     color = colorUpdateViewModel.colorOnPrimary,
                     shouldAnimate = shouldAnimateColor,
                     lifecycleOwner = lifecycleOwner,
                 )
             bindingTrack =
                 ColorUpdateBinder.bind(
-                    setColor = { color -> switch.trackTintList = ColorStateList.valueOf(color) },
+                    setColor = { color ->
+                        switch.trackTintList = tintDimmedWhenDisabled(color, disabledAlpha)
+                    },
                     color = colorUpdateViewModel.colorPrimary,
                     shouldAnimate = shouldAnimateColor,
                     lifecycleOwner = lifecycleOwner,
@@ -64,7 +72,7 @@ object SwitchColorBinder {
             bindingThumbIcon =
                 ColorUpdateBinder.bind(
                     setColor = { color ->
-                        switch.thumbIconTintList = ColorStateList.valueOf(color)
+                        switch.thumbIconTintList = tintDimmedWhenDisabled(color, disabledAlpha)
                     },
                     color = colorUpdateViewModel.colorPrimary,
                     shouldAnimate = shouldAnimateColor,
@@ -74,8 +82,9 @@ object SwitchColorBinder {
             bindingThumb =
                 ColorUpdateBinder.bind(
                     setColor = { color ->
-                        switch.thumbTintList = ColorStateList.valueOf(color)
-                        switch.trackDecorationTintList = ColorStateList.valueOf(color)
+                        val tint = tintDimmedWhenDisabled(color, disabledAlpha)
+                        switch.thumbTintList = tint
+                        switch.trackDecorationTintList = tint
                     },
                     color = colorUpdateViewModel.colorOutline,
                     shouldAnimate = shouldAnimateColor,
@@ -83,7 +92,9 @@ object SwitchColorBinder {
                 )
             bindingTrack =
                 ColorUpdateBinder.bind(
-                    setColor = { color -> switch.trackTintList = ColorStateList.valueOf(color) },
+                    setColor = { color ->
+                        switch.trackTintList = tintDimmedWhenDisabled(color, disabledAlpha)
+                    },
                     color = colorUpdateViewModel.colorSurfaceContainerHighest,
                     shouldAnimate = shouldAnimateColor,
                     lifecycleOwner = lifecycleOwner,
@@ -91,7 +102,7 @@ object SwitchColorBinder {
             bindingThumbIcon =
                 ColorUpdateBinder.bind(
                     setColor = { color ->
-                        switch.thumbIconTintList = ColorStateList.valueOf(color)
+                        switch.thumbIconTintList = tintDimmedWhenDisabled(color, disabledAlpha)
                     },
                     color = colorUpdateViewModel.colorSurfaceContainerHighest,
                     shouldAnimate = shouldAnimateColor,
@@ -114,4 +125,22 @@ object SwitchColorBinder {
             }
         }
     }
+
+    /** Returns a tint of [color] that is dimmed by [disabledAlpha] while the switch is disabled. */
+    private fun tintDimmedWhenDisabled(color: Int, disabledAlpha: Float): ColorStateList =
+        ColorStateList(
+            arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
+            intArrayOf(
+                Color.valueOf(color).run {
+                    Color.argb(alpha() * disabledAlpha, red(), green(), blue())
+                },
+                color,
+            ),
+        )
+
+    private val Context.disabledAlpha: Float
+        get() =
+            TypedValue()
+                .also { check(theme.resolveAttribute(android.R.attr.disabledAlpha, it, true)) }
+                .float
 }
