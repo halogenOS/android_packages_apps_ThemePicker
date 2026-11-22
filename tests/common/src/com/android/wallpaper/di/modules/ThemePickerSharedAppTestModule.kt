@@ -22,6 +22,8 @@ import com.android.customization.module.logging.AppSessionId
 import com.android.customization.module.logging.FakeAppSessionId
 import com.android.customization.module.logging.FakeSysUiStatsLoggerFactory
 import com.android.customization.module.logging.SysUiStatsLoggerFactory
+import com.android.customization.picker.mode.data.overlay.DimOverlay
+import com.android.customization.picker.mode.data.overlay.FakeDimOverlay
 import com.android.customization.picker.mode.shared.util.DarkModeUtil
 import com.android.customization.picker.mode.shared.util.FakeDarkModeUtil
 import com.android.wallpaper.picker.di.modules.ThemePickerSharedAppModule
@@ -41,6 +43,8 @@ abstract class ThemePickerSharedAppTestModule {
     @Binds @Singleton abstract fun bindAppSessionId(impl: FakeAppSessionId): AppSessionId
 
     @Binds @Singleton abstract fun bindDarkModeUtil(impl: FakeDarkModeUtil): DarkModeUtil
+
+    @Binds @Singleton abstract fun bindDimOverlay(impl: FakeDimOverlay): DimOverlay
 
     @Binds
     @Singleton

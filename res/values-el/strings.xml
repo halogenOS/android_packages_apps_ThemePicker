@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Πλάτος πρόσοψης ρολογιού"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, εύρος από %2$d έως %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"απενεργοποιήθηκε, %1$d, εύρος από %2$d έως %3$d"</string>
+    <string name="theme_mode_title">"Θέμα"</string>
+    <string name="theme_mode_light">"Φωτεινό"</string>
+    <string name="theme_mode_dark">"Σκούρο"</string>
+    <string name="theme_mode_dim">"Αχνό"</string>
+    <string name="theme_mode_night_mode_refused">"Δεν ήταν δυνατή η αλλαγή του σκούρου θέματος. Αν ενεργοποιείται την ώρα του ύπνου, αλλάξτε το πρόγραμμά του στις Ρυθμίσεις > Οθόνη > Σκούρο θέμα."</string>
+    <string name="theme_mode_dim_overlay_refused">"Δεν ήταν δυνατή η αλλαγή του αχνού θέματος. Το σφάλμα καταγράφηκε. Δοκιμάστε το Dimmed theme στις Ρυθμίσεις > Οθόνη."</string>
 </resources>

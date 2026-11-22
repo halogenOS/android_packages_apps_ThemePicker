@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"ঘড়ি যতটা চওড়া"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, রেঞ্জ %2$d থেকে %3$d পর্যন্ত"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"বন্ধ করা আছে, %1$d, রেঞ্জ %2$d থেকে %3$d পর্যন্ত"</string>
+    <string name="theme_mode_title">"থিম"</string>
+    <string name="theme_mode_light">"লাইট"</string>
+    <string name="theme_mode_dark">"ডার্ক"</string>
+    <string name="theme_mode_dim">"নিষ্প্রভ"</string>
+    <string name="theme_mode_night_mode_refused">"ডার্ক থিম পরিবর্তন করা যায়নি। এটি ঘুমের সময় চালু হলে, সেটিংস > ডিসপ্লে > ডার্ক থিম-এ এর সময়সূচি পরিবর্তন করুন।"</string>
+    <string name="theme_mode_dim_overlay_refused">"নিষ্প্রভ থিম পরিবর্তন করা যায়নি। ত্রুটিটি লগ করা হয়েছে। সেটিংস > ডিসপ্লে-এ Dimmed theme ব্যবহার করে দেখুন।"</string>
 </resources>

@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Largura do mostrador do relógio"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, intervalo de %2$d a %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"desativado, %1$d, intervalo de %2$d a %3$d"</string>
+    <string name="theme_mode_title">"Tema"</string>
+    <string name="theme_mode_light">"Claro"</string>
+    <string name="theme_mode_dark">"Escuro"</string>
+    <string name="theme_mode_dim">"Atenuado"</string>
+    <string name="theme_mode_night_mode_refused">"Não foi possível mudar o tema escuro. Se ele for ativado na hora de dormir, mude a programação em Configurações > Tela > Tema escuro."</string>
+    <string name="theme_mode_dim_overlay_refused">"Não foi possível mudar o tema atenuado. O erro foi registrado. Tente usar Dimmed theme em Configurações > Tela."</string>
 </resources>

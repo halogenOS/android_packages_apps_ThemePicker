@@ -49,7 +49,7 @@ constructor(private val defaultCustomizationOptionUtil: DefaultCustomizationOpti
     enum class ThemePickerStyleCustomizationOption : CustomizationOption {
         COLORS,
         FONT,
-        DARK_THEME,
+        THEME_MODE,
         COLOR_CONTRAST,
     }
 

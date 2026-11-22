@@ -19,9 +19,14 @@ package com.android.customization.picker.mode.ui.viewmodel
 import android.util.Log
 import com.android.customization.module.logging.ThemesUserEventLogger
 import com.android.customization.picker.mode.domain.interactor.DarkModeInteractor
+import com.android.customization.picker.mode.shared.model.ThemeMode
+import com.android.customization.picker.mode.shared.model.ThemeModeFailure
+import com.android.customization.picker.mode.shared.model.ThemeModeResult
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +34,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 
 @ViewModelScoped
@@ -43,6 +47,14 @@ constructor(
     /** Whether the dark theme is applied to the system */
     val isDarkMode = interactor.isDarkMode
     val isEnabled = interactor.isEnabled
+    val themeMode = interactor.themeMode
+    val availableThemeModes = interactor.availableThemeModes
+
+    private val _isApplying = MutableStateFlow(false)
+    val isApplying = _isApplying.asStateFlow()
+
+    private val _themeModeFailure = MutableStateFlow<ThemeModeFailure?>(null)
+    val themeModeFailure = _themeModeFailure.asStateFlow()
 
     private val _overridingIsDarkMode = MutableStateFlow<Boolean?>(null)
     val overridingIsDarkMode = _overridingIsDarkMode.asStateFlow()
@@ -67,7 +79,7 @@ constructor(
             if (override != null && override != current && isEnabled) {
                 {
                     // A failure is logged, and the preview remains, so Apply can be tried again.
-                    applyAndLog(override)
+                    applyAndLog(override) { interactor.setIsDarkMode(override) }
                 }
             } else null
         }
@@ -76,37 +88,42 @@ constructor(
         _overridingIsDarkMode.value = null
     }
 
-    /**
-     * Applies the dark theme right away, for the switch on the main screen of the picker. Returns
-     * whether the system applied it.
-     */
-    suspend fun applyDarkMode(isActive: Boolean): Boolean =
-        isEnabled.first() && applyAndLog(isActive)
-
-    private suspend fun applyAndLog(isActive: Boolean): Boolean = coroutineScope {
-        // Dark mode change also invokes a color update. Suspend until both dark mode and color are
-        // updated.
-        val waitForUpdate = launch {
-            combine(
-                    // Omit the first value which is emitted on subscribe.
-                    isDarkMode.drop(1).take(1),
-                    colorUpdateViewModel.systemColorsUpdatedNoReplay.take(1),
-                    ::Pair,
-                )
-                .collect { (_, _) ->
-                    return@collect
-                }
+    suspend fun applyThemeMode(mode: ThemeMode) {
+        if (isEnabled.first()) {
+            _themeModeFailure.value =
+                applyAndLog(mode.isNightMode) { interactor.setThemeMode(mode) } as? ThemeModeFailure
         }
-        val isApplied = interactor.setIsDarkMode(isActive)
-        if (isApplied) {
-            waitForUpdate.join()
-            logger.logDarkThemeApplied(isActive)
-        } else {
-            waitForUpdate.cancel()
-            Log.w(TAG, "The system did not apply the dark theme (requested: $isActive)")
-        }
-        isApplied
     }
+
+    private suspend fun applyAndLog(
+        isNightMode: Boolean,
+        apply: () -> ThemeModeResult,
+    ): ThemeModeResult = coroutineScope {
+        _isApplying.value = true
+        try {
+            // Night mode and overlay changes reach the picker as configuration changes after
+            // apply() returns, so the waits subscribe before it runs.
+            val nightModeUpdate =
+                launch(start = CoroutineStart.UNDISPATCHED) { isDarkMode.drop(1).first() }
+            val colorsUpdate =
+                launch(start = CoroutineStart.UNDISPATCHED) {
+                    colorUpdateViewModel.systemColorsUpdatedNoReplay.first()
+                }
+            val result = apply()
+            val applied = result as? ThemeModeResult.Applied
+            nightModeUpdate.joinOrCancel(applied?.hasChangedNightMode == true)
+            colorsUpdate.joinOrCancel(applied?.hasChangedSystemColors == true)
+            when {
+                applied == null -> Log.w(TAG, "The system did not apply the theme: $result")
+                applied.hasChangedNightMode -> logger.logDarkThemeApplied(isNightMode)
+            }
+            result
+        } finally {
+            _isApplying.value = false
+        }
+    }
+
+    private suspend fun Job.joinOrCancel(shouldJoin: Boolean) = if (shouldJoin) join() else cancel()
 
     private companion object {
         const val TAG = "DarkModeViewModel"

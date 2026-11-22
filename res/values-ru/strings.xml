@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Ширина циферблата"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, в диапазоне от %2$d до %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"отключено, %1$d, в диапазоне от %2$d до %3$d"</string>
+    <string name="theme_mode_title">"Тема"</string>
+    <string name="theme_mode_light">"Светлая"</string>
+    <string name="theme_mode_dark">"Тёмная"</string>
+    <string name="theme_mode_dim">"Тусклая"</string>
+    <string name="theme_mode_night_mode_refused">"Не удалось изменить тёмную тему. Если она включается во время сна, измените расписание в разделе Настройки > Экран > Тёмная тема."</string>
+    <string name="theme_mode_dim_overlay_refused">"Не удалось изменить тусклую тему. Ошибка записана в журнал. Попробуйте параметр Dimmed theme в разделе Настройки > Экран."</string>
 </resources>

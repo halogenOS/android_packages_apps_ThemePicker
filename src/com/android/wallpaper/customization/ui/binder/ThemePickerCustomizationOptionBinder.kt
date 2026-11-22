@@ -50,6 +50,7 @@ import com.android.customization.picker.grid.ui.binder.GridFloatingSheetBinder
 import com.android.customization.picker.icon.ui.binder.AppIconFloatingSheetBinder
 import com.android.customization.picker.icon.ui.binder.ShapeIconViewBinder
 import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
+import com.android.customization.picker.mode.ui.binder.ThemeModeBinder
 import com.android.customization.picker.quickaffordance.ui.binder.ShortcutFloatingSheetBinder
 import com.android.customization.picker.quickaffordance.ui.compose.ShortcutsFloatingSheet
 import com.android.customization.picker.settings.ui.binder.ColorContrastSectionViewBinder2
@@ -75,7 +76,6 @@ import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationOpti
 import com.android.wallpaper.picker.customization.ui.viewmodel.CustomizationPickerViewModel2
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.snackbar.Snackbar
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -317,13 +317,16 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
             styleCustomizationOptionEntries
                 .first { it.first == ThemePickerStyleCustomizationOption.COLOR_CONTRAST }
                 .second
-        val optionDarkThemeSwitch: MaterialSwitch =
-            styleCustomizationOptionEntries
-                .first { it.first == ThemePickerStyleCustomizationOption.DARK_THEME }
-                .second
-                .requireViewById(R.id.option_entry_switch)
-        // Outlives the collector below, so a collector restarted with the lifecycle replaces it.
-        var optionDarkThemeSwitchBinding: SwitchColorBinder.Binding? = null
+        ThemeModeBinder.bind(
+            view =
+                styleCustomizationOptionEntries
+                    .first { it.first == ThemePickerStyleCustomizationOption.THEME_MODE }
+                    .second,
+            viewModel = optionsViewModel.darkModeViewModel,
+            colorUpdateViewModel = colorUpdateViewModel,
+            shouldAnimateColor = isOnMainScreen,
+            lifecycleOwner = lifecycleOwner,
+        )
         optionColorContrast.setOnClickListener { navigateToColorContrastSettingsActivity.invoke() }
         val backgroundScope =
             CoroutineScope(Dispatchers.IO + Job() + CoroutineName(BACKGROUND_CONTEXT))
@@ -501,41 +504,6 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                                 optionFontDescription?.let { TextViewBinder.bind(it, font.name) }
                                 optionFontSample?.typeface = font.createTypeface()
                             }
-                    }
-                }
-
-                launch {
-                    optionsViewModel.darkModeViewModel.isEnabled.collect {
-                        optionDarkThemeSwitch.isEnabled = it
-                    }
-                }
-                launch {
-                    optionsViewModel.darkModeViewModel.isDarkMode.collect {
-                        optionDarkThemeSwitch.isChecked = it
-                        optionDarkThemeSwitchBinding?.destroy()
-                        optionDarkThemeSwitchBinding =
-                            SwitchColorBinder.bind(
-                                switch = optionDarkThemeSwitch,
-                                isChecked = it,
-                                colorUpdateViewModel = colorUpdateViewModel,
-                                shouldAnimateColor = isOnMainScreen,
-                                lifecycleOwner = lifecycleOwner,
-                            )
-                    }
-                }
-                // A click listener, so a tap applies the dark theme and a state update does not.
-                optionDarkThemeSwitch.setOnClickListener {
-                    val isActive = optionDarkThemeSwitch.isChecked
-                    launch {
-                        if (!optionsViewModel.darkModeViewModel.applyDarkMode(isActive)) {
-                            optionDarkThemeSwitch.isChecked = !isActive
-                            Toast.makeText(
-                                    view.context,
-                                    R.string.dark_theme_apply_failed,
-                                    Toast.LENGTH_SHORT,
-                                )
-                                .show()
-                        }
                     }
                 }
 

@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"文字盤の幅"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d、範囲: %2$d～%3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"無効、%1$d、範囲: %2$d～%3$d"</string>
+    <string name="theme_mode_title">"テーマ"</string>
+    <string name="theme_mode_light">"ライト"</string>
+    <string name="theme_mode_dark">"ダーク"</string>
+    <string name="theme_mode_dim">"ディム"</string>
+    <string name="theme_mode_night_mode_refused">"ダークモードを変更できませんでした。就寝時に ON になる場合は、[設定] > [ディスプレイ] > [ダークモード] でスケジュールを変更してください。"</string>
+    <string name="theme_mode_dim_overlay_refused">"ディムを変更できませんでした。エラーは記録されています。[設定] > [ディスプレイ] の Dimmed theme をお試しください。"</string>
 </resources>

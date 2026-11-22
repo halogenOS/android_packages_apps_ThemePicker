@@ -806,8 +806,18 @@
     <!-- Color editor: button that deletes the color saved by the user. [CHAR LIMIT=20] -->
     <string name="delete_color_label">Delete</string>
 
-    <!-- Style page: shown when the switch on the Dark theme entry could not change the dark theme. [CHAR LIMIT=NONE] -->
-    <string name="dark_theme_apply_failed">Couldn\'t change the dark theme. Try again.</string>
+    <!-- Style page: title of the row where the user picks Light, Dark or Dim for the whole system. [CHAR LIMIT=20] -->
+    <string name="theme_mode_title">Theme</string>
+    <!-- Style page: button in the Theme row that turns the dark theme off. [CHAR LIMIT=8] -->
+    <string name="theme_mode_light">Light</string>
+    <!-- Style page: button in the Theme row that turns the dark theme on, with dark gray surfaces. [CHAR LIMIT=8] -->
+    <string name="theme_mode_dark">Dark</string>
+    <!-- Style page: button in the Theme row that turns the dark theme on, with black surfaces. [CHAR LIMIT=8] -->
+    <string name="theme_mode_dim">Dim</string>
+    <!-- Style page: shown under the Theme row when the system did not switch the dark theme, for example because its schedule turns it on at bedtime. Settings, Display and Dark theme are the labels of the Settings app, its Display page and the Dark theme screen. [CHAR LIMIT=NONE] -->
+    <string name="theme_mode_night_mode_refused">Couldn\'t change the dark theme. If it turns on at bedtime, change its schedule in Settings > Display > Dark theme.</string>
+    <!-- Style page: shown under the Theme row when the system did not turn Dim on or off. Dimmed theme is the label of the switch on the Display page of Settings, which stays in English. [CHAR LIMIT=NONE] -->
+    <string name="theme_mode_dim_overlay_refused">Couldn\'t change Dim. The error was logged. Try Dimmed theme in Settings > Display.</string>
 
     <!-- Font sheet: title of the section of fonts installed by the user, and the origin shown under the name of such a font. [CHAR LIMIT=30] -->
     <string name="font_origin_installed_by_user">Installed by you</string>

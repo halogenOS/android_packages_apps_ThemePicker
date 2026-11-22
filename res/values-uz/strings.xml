@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Soat yuzi kengligi"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d - %3$d oraliqda"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"faolsizlantirilgan, %1$d, %2$d - %3$d oraliqda"</string>
+    <string name="theme_mode_title">"Mavzu"</string>
+    <string name="theme_mode_light">"Yorqin"</string>
+    <string name="theme_mode_dark">"Tungi"</string>
+    <string name="theme_mode_dim">"Xira"</string>
+    <string name="theme_mode_night_mode_refused">"Tungi mavzuni almashtirib boʻlmadi. Agar u uyqu vaqtida yoqilsa, jadvalini Sozlamalar > Ekran > Tungi mavzu boʻlimida oʻzgartiring."</string>
+    <string name="theme_mode_dim_overlay_refused">"Xira mavzuni almashtirib boʻlmadi. Xatolik qayd qilindi. Sozlamalar > Ekran boʻlimidagi Dimmed theme parametrini sinab koʻring."</string>
 </resources>

@@ -22,6 +22,8 @@ import com.android.customization.module.logging.AppSessionId
 import com.android.customization.module.logging.AppSessionIdImpl
 import com.android.customization.module.logging.SysUiStatsLoggerFactory
 import com.android.customization.module.logging.SysUiStatsLoggerFactoryImpl
+import com.android.customization.picker.mode.data.overlay.DimOverlay
+import com.android.customization.picker.mode.data.overlay.DimOverlayImpl
 import com.android.customization.picker.mode.shared.util.DarkModeUtil
 import com.android.customization.picker.mode.shared.util.DarkModeUtilImpl
 import dagger.Binds
@@ -37,6 +39,8 @@ abstract class ThemePickerSharedAppModule {
     @Binds @Singleton abstract fun bindAppSessionId(impl: AppSessionIdImpl): AppSessionId
 
     @Binds @Singleton abstract fun bindDarkModeUtil(impl: DarkModeUtilImpl): DarkModeUtil
+
+    @Binds @Singleton abstract fun bindDimOverlay(impl: DimOverlayImpl): DimOverlay
 
     @Binds
     @Singleton

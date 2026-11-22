@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"वॉच फ़ेस की चौड़ाई"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d से %3$d तक"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"बंद किया गया, %1$d, %2$d से %3$d तक"</string>
+    <string name="theme_mode_title">"थीम"</string>
+    <string name="theme_mode_light">"हल्की"</string>
+    <string name="theme_mode_dark">"गहरी"</string>
+    <string name="theme_mode_dim">"धुंधली"</string>
+    <string name="theme_mode_night_mode_refused">"गहरे रंग वाली थीम नहीं बदली जा सकी. अगर यह सोने के समय चालू होती है, तो सेटिंग > डिसप्ले > गहरे रंग वाली थीम में इसका शेड्यूल बदलें."</string>
+    <string name="theme_mode_dim_overlay_refused">"धुंधली थीम नहीं बदली जा सकी. गड़बड़ी को लॉग कर लिया गया है. सेटिंग > डिसप्ले में Dimmed theme आज़माएं."</string>
 </resources>

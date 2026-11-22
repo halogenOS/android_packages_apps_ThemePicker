@@ -16,13 +16,11 @@
 
 package com.android.wallpaper.customization.ui.binder
 
-import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Color
-import android.util.TypedValue
 import androidx.lifecycle.LifecycleOwner
 import com.android.wallpaper.picker.customization.ui.binder.ColorUpdateBinder
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
+import com.android.wallpaper.util.extensions.android.content.disabledAlpha
 import com.google.android.material.materialswitch.MaterialSwitch
 
 object SwitchColorBinder {
@@ -125,22 +123,4 @@ object SwitchColorBinder {
             }
         }
     }
-
-    /** Returns a tint of [color] that is dimmed by [disabledAlpha] while the switch is disabled. */
-    private fun tintDimmedWhenDisabled(color: Int, disabledAlpha: Float): ColorStateList =
-        ColorStateList(
-            arrayOf(intArrayOf(-android.R.attr.state_enabled), intArrayOf()),
-            intArrayOf(
-                Color.valueOf(color).run {
-                    Color.argb(alpha() * disabledAlpha, red(), green(), blue())
-                },
-                color,
-            ),
-        )
-
-    private val Context.disabledAlpha: Float
-        get() =
-            TypedValue()
-                .also { check(theme.resolveAttribute(android.R.attr.disabledAlpha, it, true)) }
-                .float
 }

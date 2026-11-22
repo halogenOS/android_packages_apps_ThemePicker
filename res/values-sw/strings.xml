@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Upana wa sura ya saa"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, kuanzia %2$d hadi %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"imezimwa, %1$d, kuanzia %2$d hadi %3$d"</string>
+    <string name="theme_mode_title">"Mandhari"</string>
+    <string name="theme_mode_light">"Meupe"</string>
+    <string name="theme_mode_dark">"Meusi"</string>
+    <string name="theme_mode_dim">"Hafifu"</string>
+    <string name="theme_mode_night_mode_refused">"Imeshindwa kubadilisha mandhari meusi. Ikiwa yanawaka wakati wa kulala, badilisha ratiba yake katika Mipangilio > Skrini > Mandhari meusi."</string>
+    <string name="theme_mode_dim_overlay_refused">"Imeshindwa kubadilisha mandhari hafifu. Hitilafu imerekodiwa. Jaribu Dimmed theme katika Mipangilio > Skrini."</string>
 </resources>

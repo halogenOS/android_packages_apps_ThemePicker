@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Szerokość tarczy zegara"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, zakres od %2$d do %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"wyłączony, %1$d, zakres od %2$d do %3$d"</string>
+    <string name="theme_mode_title">"Motyw"</string>
+    <string name="theme_mode_light">"Jasny"</string>
+    <string name="theme_mode_dark">"Ciemny"</string>
+    <string name="theme_mode_dim">"Przygaszony"</string>
+    <string name="theme_mode_night_mode_refused">"Nie udało się zmienić ciemnego motywu. Jeśli włącza się w porze snu, zmień jego harmonogram w: Ustawienia > Wyświetlacz > Ciemny motyw."</string>
+    <string name="theme_mode_dim_overlay_refused">"Nie udało się zmienić przygaszonego motywu. Błąd został zarejestrowany. Wypróbuj Dimmed theme w: Ustawienia > Wyświetlacz."</string>
 </resources>

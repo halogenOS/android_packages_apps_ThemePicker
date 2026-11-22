@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Urtavlans bredd"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, intervall från %2$d till %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"inaktiverat, %1$d, intervall från %2$d till %3$d"</string>
+    <string name="theme_mode_title">"Tema"</string>
+    <string name="theme_mode_light">"Ljust"</string>
+    <string name="theme_mode_dark">"Mörkt"</string>
+    <string name="theme_mode_dim">"Dämpat"</string>
+    <string name="theme_mode_night_mode_refused">"Det gick inte att ändra mörkt tema. Om det aktiveras vid läggdags kan du ändra schemat under Inställningar > Skärm > Mörkt tema."</string>
+    <string name="theme_mode_dim_overlay_refused">"Det gick inte att ändra dämpat tema. Felet har loggats. Testa Dimmed theme under Inställningar > Skärm."</string>
 </resources>

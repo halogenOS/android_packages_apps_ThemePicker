@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Breite des Zifferblatts"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, Bereich von %2$d bis %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"deaktiviert, %1$d, Bereich von %2$d bis %3$d"</string>
+    <string name="theme_mode_title">"Design"</string>
+    <string name="theme_mode_light">"Hell"</string>
+    <string name="theme_mode_dark">"Dunkel"</string>
+    <string name="theme_mode_dim">"Gedimmt"</string>
+    <string name="theme_mode_night_mode_refused">"Das dunkle Design konnte nicht geändert werden. Wenn es zur Schlafenszeit aktiviert wird, ändere den Zeitplan unter Einstellungen > Display > Dunkles Design."</string>
+    <string name="theme_mode_dim_overlay_refused">"Das gedimmte Design konnte nicht geändert werden. Der Fehler wurde protokolliert. Versuche es mit Dimmed theme unter Einstellungen > Display."</string>
 </resources>

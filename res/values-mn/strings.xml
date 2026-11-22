@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Цагны нүүрний өргөн"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d-с %3$d хүртэлх муж"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"идэвхгүй болгосон, %1$d, %2$d-с %3$d хүртэлх муж"</string>
+    <string name="theme_mode_title">"Загвар"</string>
+    <string name="theme_mode_light">"Цайвар"</string>
+    <string name="theme_mode_dark">"Бараан"</string>
+    <string name="theme_mode_dim">"Бүдэг"</string>
+    <string name="theme_mode_night_mode_refused">"Бараан загварыг өөрчилж чадсангүй. Хэрэв энэ нь унтах цагаар асдаг бол хуваарийг нь Тохиргоо > Дэлгэц > Бараан загвар хэсэгт өөрчилнө үү."</string>
+    <string name="theme_mode_dim_overlay_refused">"Бүдэг загварыг өөрчилж чадсангүй. Алдааг бүртгэсэн. Тохиргоо > Дэлгэц хэсэгт Dimmed theme-г туршиж үзнэ үү."</string>
 </resources>

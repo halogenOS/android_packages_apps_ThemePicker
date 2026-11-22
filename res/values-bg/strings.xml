@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Ширина на циферблата"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, диапазон от %2$d до %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"деактивирано, %1$d, диапазон от %2$d до %3$d"</string>
+    <string name="theme_mode_title">"Тема"</string>
+    <string name="theme_mode_light">"Светла"</string>
+    <string name="theme_mode_dark">"Тъмна"</string>
+    <string name="theme_mode_dim">"Бледа"</string>
+    <string name="theme_mode_night_mode_refused">"Тъмната тема не можа да се промени. Ако се включва по време на сън, променете графика ѝ в Настройки > Екран > Тъмна тема."</string>
+    <string name="theme_mode_dim_overlay_refused">"Бледата тема не можа да се промени. Грешката е записана. Опитайте Dimmed theme в Настройки > Екран."</string>
 </resources>

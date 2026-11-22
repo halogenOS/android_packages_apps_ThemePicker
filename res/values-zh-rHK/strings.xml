@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"錶面闊度"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d，範圍介乎 %2$d 至 %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"停用咗，%1$d，範圍介乎 %2$d 至 %3$d"</string>
+    <string name="theme_mode_title">"主題"</string>
+    <string name="theme_mode_light">"淺色"</string>
+    <string name="theme_mode_dark">"深色"</string>
+    <string name="theme_mode_dim">"暗淡"</string>
+    <string name="theme_mode_night_mode_refused">"無法變更深色主題。如果深色主題會在就寢時間開啟，請前往「設定」>「顯示」>「深色主題」變更其時間表。"</string>
+    <string name="theme_mode_dim_overlay_refused">"無法變更暗淡主題。系統已記錄錯誤。請嘗試「設定」>「顯示」中的 Dimmed theme。"</string>
 </resources>

@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Циферблат ені"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d – %3$d аралығы"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"өшірілді, %1$d, %2$d – %3$d аралығы"</string>
+    <string name="theme_mode_title">"Тақырып"</string>
+    <string name="theme_mode_light">"Ашық"</string>
+    <string name="theme_mode_dark">"Қараңғы"</string>
+    <string name="theme_mode_dim">"Күңгірт"</string>
+    <string name="theme_mode_night_mode_refused">"Қараңғы режимді өзгерту мүмкін болмады. Егер ол ұйқы уақытында қосылса, кестесін Параметрлер > Дисплей > Қараңғы режим бөлімінде өзгертіңіз."</string>
+    <string name="theme_mode_dim_overlay_refused">"Күңгірт режимді өзгерту мүмкін болмады. Қате тіркелді. Параметрлер > Дисплей бөлімінде Dimmed theme параметрін қолданып көріңіз."</string>
 </resources>

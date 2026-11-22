@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Gjerësia e fushës së orës"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, diapazoni nga %2$d deri në %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"çaktivizuar, %1$d, diapazoni nga %2$d deri në %3$d"</string>
+    <string name="theme_mode_title">"Tema"</string>
+    <string name="theme_mode_light">"E çelët"</string>
+    <string name="theme_mode_dark">"E errët"</string>
+    <string name="theme_mode_dim">"E zbehur"</string>
+    <string name="theme_mode_night_mode_refused">"Tema e errët nuk mund të ndryshohej. Nëse aktivizohet në orarin e gjumit, ndrysho orarin e saj te Cilësimet > Ekrani > Tema e errët."</string>
+    <string name="theme_mode_dim_overlay_refused">"Tema e zbehur nuk mund të ndryshohej. Gabimi u regjistrua. Provo Dimmed theme te Cilësimet > Ekrani."</string>
 </resources>

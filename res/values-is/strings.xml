@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Breidd úrskífu"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, frá %2$d til %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"slökkt, %1$d, frá %2$d til %3$d"</string>
+    <string name="theme_mode_title">"Þema"</string>
+    <string name="theme_mode_light">"Ljóst"</string>
+    <string name="theme_mode_dark">"Dökkt"</string>
+    <string name="theme_mode_dim">"Deyft"</string>
+    <string name="theme_mode_night_mode_refused">"Ekki tókst að breyta dökku þema. Ef það kviknar við háttatíma skaltu breyta tímaáætluninni í Stillingar > Skjár > Dökkt þema."</string>
+    <string name="theme_mode_dim_overlay_refused">"Ekki tókst að breyta deyfðu þema. Villan var skráð. Prófaðu Dimmed theme í Stillingar > Skjár."</string>
 </resources>

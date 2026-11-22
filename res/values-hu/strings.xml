@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Óralap szélessége"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, a tartomány %2$d és %3$d között van"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"letiltva, %1$d, a tartomány %2$d és %3$d között van"</string>
+    <string name="theme_mode_title">"Téma"</string>
+    <string name="theme_mode_light">"Világos"</string>
+    <string name="theme_mode_dark">"Sötét"</string>
+    <string name="theme_mode_dim">"Tompa"</string>
+    <string name="theme_mode_night_mode_refused">"Nem sikerült módosítani a sötét témát. Ha alvásidőben kapcsol be, módosítsa az ütemezését itt: Beállítások > Kijelző > Sötét téma."</string>
+    <string name="theme_mode_dim_overlay_refused">"Nem sikerült módosítani a tompa témát. A hibát naplóztuk. Próbálja ki a Dimmed theme beállítást itt: Beállítások > Kijelző."</string>
 </resources>

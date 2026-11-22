@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"საათის ციფერბლატის სიგანე"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, დიაპაზონი %2$d-იდან %3$d-მდე"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"გათიშულია, %1$d, დიაპაზონი %2$d-იდან %3$d-მდე"</string>
+    <string name="theme_mode_title">"თემა"</string>
+    <string name="theme_mode_light">"ღია"</string>
+    <string name="theme_mode_dark">"მუქი"</string>
+    <string name="theme_mode_dim">"მკრთალი"</string>
+    <string name="theme_mode_night_mode_refused">"მუქი თემის შეცვლა ვერ მოხერხდა. თუ ის ძილის დროს ირთვება, შეცვალეთ განრიგი აქ: პარამეტრები > ეკრანი > მუქი თემა."</string>
+    <string name="theme_mode_dim_overlay_refused">"მკრთალი თემის შეცვლა ვერ მოხერხდა. შეცდომა ჩაიწერა. ცადეთ Dimmed theme აქ: პარამეტრები > ეკრანი."</string>
 </resources>

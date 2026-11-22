@@ -38,8 +38,8 @@ import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptio
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerLockCustomizationOption.SHORTCUTS
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerStyleCustomizationOption.COLORS
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerStyleCustomizationOption.COLOR_CONTRAST
-import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerStyleCustomizationOption.DARK_THEME
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerStyleCustomizationOption.FONT
+import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerStyleCustomizationOption.THEME_MODE
 import com.android.wallpaper.customization.ui.viewmodel.ThemePickerCustomizationOptionsData
 import com.android.wallpaper.model.PickerPage
 import com.android.wallpaper.picker.customization.ui.util.CustomizationOptionUtil
@@ -202,9 +202,9 @@ constructor(
                         )
                     }
                     add(
-                        DARK_THEME to
+                        THEME_MODE to
                             layoutInflater.inflate(
-                                R.layout.customization_option_entry_dark_theme,
+                                R.layout.customization_option_entry_theme_mode,
                                 optionContainer,
                                 false,
                             )

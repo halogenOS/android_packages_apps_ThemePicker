@@ -190,4 +190,10 @@
     <string name="clock_face_width" msgid="5818129719338363570">"عرض تصميم الساعة"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"القيمة %1$d، تتراوح بين %2$d و%3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"غير مفعّل، القيمة %1$d، تتراوح بين %2$d و%3$d"</string>
+    <string name="theme_mode_title">"المظهر"</string>
+    <string name="theme_mode_light">"فاتح"</string>
+    <string name="theme_mode_dark">"داكن"</string>
+    <string name="theme_mode_dim">"خافت"</string>
+    <string name="theme_mode_night_mode_refused">"تعذّر تغيير المظهر الداكن. إذا كان يتم تفعيله وقت النوم، غيِّر جدوله في الإعدادات > الشاشة > المظهر الداكن."</string>
+    <string name="theme_mode_dim_overlay_refused">"تعذّر تغيير الوضع الخافت. تم تسجيل الخطأ. جرِّب Dimmed theme في الإعدادات > الشاشة."</string>
 </resources>
