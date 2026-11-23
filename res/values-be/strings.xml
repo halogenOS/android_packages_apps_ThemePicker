@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Шырыня цыферблата"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, дыяпазон ад %2$d да %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"адключаны, %1$d, дыяпазон ад %2$d да %3$d"</string>
-    <string name="theme_mode_title">"Тэма"</string>
-    <string name="theme_mode_light">"Светлая"</string>
-    <string name="theme_mode_dark">"Цёмная"</string>
-    <string name="theme_mode_dim">"Цьмяная"</string>
-    <string name="theme_mode_night_mode_refused">"Не ўдалося змяніць цёмную тэму. Калі яна ўключаецца ў час сну, змяніце расклад у Налады > Дысплэй > Цёмная тэма."</string>
-    <string name="theme_mode_dim_overlay_refused">"Не ўдалося змяніць цьмяную тэму. Памылка запісана. Паспрабуйце Dimmed theme у Налады > Дысплэй."</string>
 </resources>

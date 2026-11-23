@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Ширина бројчаника"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, опсег од %2$d до %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"онемогућено, %1$d, опсег од %2$d до %3$d"</string>
-    <string name="theme_mode_title">"Тема"</string>
-    <string name="theme_mode_light">"Светла"</string>
-    <string name="theme_mode_dark">"Тамна"</string>
-    <string name="theme_mode_dim">"Пригушена"</string>
-    <string name="theme_mode_night_mode_refused">"Промена тамне теме није успела. Ако се укључује у време за спавање, промените распоред у Подешавања > Екран > Тамна тема."</string>
-    <string name="theme_mode_dim_overlay_refused">"Промена пригушене теме није успела. Грешка је забележена. Пробајте Dimmed theme у Подешавања > Екран."</string>
 </resources>

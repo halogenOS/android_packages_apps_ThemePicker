@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Širina številčnice"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, razpon od %2$d do %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"onemogočeno, %1$d, razpon od %2$d do %3$d"</string>
-    <string name="theme_mode_title">"Tema"</string>
-    <string name="theme_mode_light">"Svetla"</string>
-    <string name="theme_mode_dark">"Temna"</string>
-    <string name="theme_mode_dim">"Medla"</string>
-    <string name="theme_mode_night_mode_refused">"Temne teme ni bilo mogoče spremeniti. Če se vklopi ob času za spanje, spremenite urnik v Nastavitve > Zaslon > Temna tema."</string>
-    <string name="theme_mode_dim_overlay_refused">"Medle teme ni bilo mogoče spremeniti. Napaka je bila zabeležena. Poskusite Dimmed theme v Nastavitve > Zaslon."</string>
 </resources>

@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"گھڑی کے چہرے کی چوڑائی"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"‫%1$d، رینج ‎%2$d سے ‎%3$d تک"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"غیر فعال، %1$d، رینج ‎%2$d سے ‎%3$d تک"</string>
-    <string name="theme_mode_title">"تھیم"</string>
-    <string name="theme_mode_light">"ہلکی"</string>
-    <string name="theme_mode_dark">"گہری"</string>
-    <string name="theme_mode_dim">"مدھم"</string>
-    <string name="theme_mode_night_mode_refused">"گہری تھیم تبدیل نہیں کی جا سکی۔ اگر یہ سونے کے وقت آن ہوتی ہے تو ترتیبات > ڈسپلے > گہری تھیم میں اس کا شیڈول تبدیل کریں۔"</string>
-    <string name="theme_mode_dim_overlay_refused">"مدھم تھیم تبدیل نہیں کی جا سکی۔ خرابی لاگ کر دی گئی ہے۔ ترتیبات > ڈسپلے میں Dimmed theme آزمائیں۔"</string>
 </resources>

@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Breedte wijzerplaat"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, bereik van %2$d tot %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"uitgezet, %1$d, bereik van %2$d tot %3$d"</string>
-    <string name="theme_mode_title">"Thema"</string>
-    <string name="theme_mode_light">"Licht"</string>
-    <string name="theme_mode_dark">"Donker"</string>
-    <string name="theme_mode_dim">"Gedimd"</string>
-    <string name="theme_mode_night_mode_refused">"Kan het donkere thema niet wijzigen. Als het aangaat bij bedtijd, wijzig je de planning via Instellingen > Scherm > Donker thema."</string>
-    <string name="theme_mode_dim_overlay_refused">"Kan het gedimde thema niet wijzigen. De fout is gelogd. Probeer Dimmed theme via Instellingen > Scherm."</string>
 </resources>

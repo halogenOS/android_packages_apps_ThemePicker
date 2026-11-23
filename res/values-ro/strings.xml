@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Lățimea aspectului ceasului"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, interval între %2$d și %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"dezactivat, %1$d, interval între %2$d și %3$d"</string>
-    <string name="theme_mode_title">"Temă"</string>
-    <string name="theme_mode_light">"Deschisă"</string>
-    <string name="theme_mode_dark">"Închisă"</string>
-    <string name="theme_mode_dim">"Estompată"</string>
-    <string name="theme_mode_night_mode_refused">"Tema întunecată nu a putut fi schimbată. Dacă se activează la ora de culcare, schimbă-i programul din Setări > Ecran > Temă întunecată."</string>
-    <string name="theme_mode_dim_overlay_refused">"Tema estompată nu a putut fi schimbată. Eroarea a fost înregistrată. Încearcă Dimmed theme din Setări > Ecran."</string>
 </resources>

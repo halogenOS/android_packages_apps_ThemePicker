@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Amplada de l\'esfera del rellotge"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, interval de %2$d a %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"desactivat, %1$d, interval de %2$d a %3$d"</string>
-    <string name="theme_mode_title">"Tema"</string>
-    <string name="theme_mode_light">"Clar"</string>
-    <string name="theme_mode_dark">"Fosc"</string>
-    <string name="theme_mode_dim">"Atenuat"</string>
-    <string name="theme_mode_night_mode_refused">"No s'ha pogut canviar el tema fosc. Si s'activa a l'hora d'anar a dormir, canvia'n la programació a Configuració > Pantalla > Tema fosc."</string>
-    <string name="theme_mode_dim_overlay_refused">"No s'ha pogut canviar el tema atenuat. S'ha registrat l'error. Prova Dimmed theme a Configuració > Pantalla."</string>
 </resources>

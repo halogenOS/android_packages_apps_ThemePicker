@@ -16,7 +16,6 @@
 
 package com.android.customization.picker.mode.data.repository
 
-import com.android.customization.picker.mode.data.overlay.DimOverlay
 import com.android.customization.picker.mode.shared.util.DarkModeUtil
 import com.android.wallpaper.system.PowerManagerWrapper
 import javax.inject.Inject
@@ -32,7 +31,6 @@ constructor(
     darkModeUtil: DarkModeUtil,
     private val darkModeStateRepository: DarkModeStateRepository,
     private val powerManager: PowerManagerWrapper,
-    private val dimOverlay: DimOverlay,
 ) {
     private val isPowerSaveMode = MutableStateFlow(powerManager.getIsPowerSaveMode() ?: false)
 
@@ -45,13 +43,7 @@ constructor(
 
     val isDarkMode = darkModeStateRepository.isDarkMode
 
-    val dimOverlayState = dimOverlay.state
-
-    fun setIsDarkMode(isActive: Boolean) = darkModeStateRepository.setIsDarkMode(isActive)
-
     fun refreshIsDarkMode() = darkModeStateRepository.refreshIsDarkMode()
-
-    fun setIsDimOverlayEnabled(isEnabled: Boolean) = dimOverlay.setEnabled(isEnabled)
 
     fun refreshIsPowerSaveModeActivated() {
         powerManager.getIsPowerSaveMode()?.let { isPowerSaveMode.value = it }

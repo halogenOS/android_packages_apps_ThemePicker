@@ -22,10 +22,10 @@ import com.android.customization.module.logging.AppSessionId
 import com.android.customization.module.logging.FakeAppSessionId
 import com.android.customization.module.logging.FakeSysUiStatsLoggerFactory
 import com.android.customization.module.logging.SysUiStatsLoggerFactory
-import com.android.customization.picker.mode.data.overlay.DimOverlay
 import com.android.customization.picker.mode.data.overlay.FakeDimOverlay
 import com.android.customization.picker.mode.shared.util.DarkModeUtil
 import com.android.customization.picker.mode.shared.util.FakeDarkModeUtil
+import com.android.settingslib.thememode.DimOverlay
 import com.android.wallpaper.picker.di.modules.ThemePickerSharedAppModule
 import dagger.Binds
 import dagger.Module

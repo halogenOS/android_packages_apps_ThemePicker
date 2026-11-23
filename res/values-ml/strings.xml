@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"ക്ലോക്ക് ഫെയ്‌സിന്റെ വീതി"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, ശ്രേണി %2$d മുതൽ %3$d വരെ"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"പ്രവർത്തനരഹിതം, %1$d, ശ്രേണി %2$d മുതൽ %3$d വരെ"</string>
-    <string name="theme_mode_title">"തീം"</string>
-    <string name="theme_mode_light">"ലൈറ്റ്"</string>
-    <string name="theme_mode_dark">"ഡാർക്ക്"</string>
-    <string name="theme_mode_dim">"മങ്ങിയ"</string>
-    <string name="theme_mode_night_mode_refused">"ഡാർക്ക് തീം മാറ്റാനായില്ല. ഉറക്കസമയത്ത് ഇത് ഓണാകുന്നുവെങ്കിൽ, ക്രമീകരണം > ഡിസ്‌പ്ലേ > ഡാർക്ക് തീം എന്നതിൽ ഇതിന്റെ ഷെഡ്യൂൾ മാറ്റുക."</string>
-    <string name="theme_mode_dim_overlay_refused">"മങ്ങിയ തീം മാറ്റാനായില്ല. പിശക് ലോഗ് ചെയ്തു. ക്രമീകരണം > ഡിസ്‌പ്ലേ എന്നതിൽ Dimmed theme പരീക്ഷിക്കുക."</string>
 </resources>

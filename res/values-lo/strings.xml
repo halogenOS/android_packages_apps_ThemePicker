@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"ຄວາມກວ້າງຂອງໜ້າປັດໂມງ"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, ໄລຍະຕັ້ງແຕ່ %2$d ຫາ %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"ປິດການນຳໃຊ້ແລ້ວ, %1$d, ໄລຍະຕັ້ງແຕ່ %2$d ຫາ %3$d"</string>
-    <string name="theme_mode_title">"ຮູບແບບສີສັນ"</string>
-    <string name="theme_mode_light">"ແຈ້ງ"</string>
-    <string name="theme_mode_dark">"ມືດ"</string>
-    <string name="theme_mode_dim">"ມົວ"</string>
-    <string name="theme_mode_night_mode_refused">"ບໍ່ສາມາດປ່ຽນຮູບແບບສີສັນມືດໄດ້. ຫາກມັນເປີດໃນເວລານອນ, ໃຫ້ປ່ຽນກຳນົດເວລາຂອງມັນໃນ ການຕັ້ງຄ່າ > ຈໍສະແດງຜົນ > ຮູບແບບສີສັນມືດ."</string>
-    <string name="theme_mode_dim_overlay_refused">"ບໍ່ສາມາດປ່ຽນຮູບແບບສີສັນມົວໄດ້. ບັນທຶກຂໍ້ຜິດພາດໄວ້ແລ້ວ. ລອງໃຊ້ Dimmed theme ໃນ ການຕັ້ງຄ່າ > ຈໍສະແດງຜົນ."</string>
 </resources>

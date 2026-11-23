@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Kadran genişliği"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, aralık %2$d - %3$d arası"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"devre dışı, %1$d, aralık %2$d - %3$d arası"</string>
-    <string name="theme_mode_title">"Tema"</string>
-    <string name="theme_mode_light">"Açık"</string>
-    <string name="theme_mode_dark">"Koyu"</string>
-    <string name="theme_mode_dim">"Loş"</string>
-    <string name="theme_mode_night_mode_refused">"Koyu tema değiştirilemedi. Yatma vaktinde açılıyorsa planını Ayarlar > Ekran > Koyu tema bölümünden değiştirin."</string>
-    <string name="theme_mode_dim_overlay_refused">"Loş tema değiştirilemedi. Hata kaydedildi. Ayarlar > Ekran bölümündeki Dimmed theme seçeneğini deneyin."</string>
 </resources>

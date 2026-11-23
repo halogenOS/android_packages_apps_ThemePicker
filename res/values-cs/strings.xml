@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Šířka ciferníku"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, rozsah od %2$d do %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"deaktivováno, %1$d, rozsah od %2$d do %3$d"</string>
-    <string name="theme_mode_title">"Motiv"</string>
-    <string name="theme_mode_light">"Světlý"</string>
-    <string name="theme_mode_dark">"Tmavý"</string>
-    <string name="theme_mode_dim">"Ztlumený"</string>
-    <string name="theme_mode_night_mode_refused">"Tmavý motiv se nepodařilo změnit. Pokud se zapíná při večerce, změňte jeho plán v Nastavení > Displej > Tmavý motiv."</string>
-    <string name="theme_mode_dim_overlay_refused">"Ztlumený motiv se nepodařilo změnit. Chyba byla zaznamenána. Zkuste Dimmed theme v Nastavení > Displej."</string>
 </resources>

@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Erloju-esferaren zabalera"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, barrutia %2$d eta %3$d artekoa da"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"desgaituta, %1$d, barrutiaren %2$d eta %3$d artekoa da"</string>
-    <string name="theme_mode_title">"Gaia"</string>
-    <string name="theme_mode_light">"Argia"</string>
-    <string name="theme_mode_dark">"Iluna"</string>
-    <string name="theme_mode_dim">"Ilundua"</string>
-    <string name="theme_mode_night_mode_refused">"Ezin izan da aldatu gai iluna. Lo egiteko orduan aktibatzen bada, aldatu programazioa hemen: Ezarpenak > Pantaila > Gai iluna."</string>
-    <string name="theme_mode_dim_overlay_refused">"Ezin izan da aldatu gai ilundua. Errorea erregistratu da. Probatu Dimmed theme hemen: Ezarpenak > Pantaila."</string>
 </resources>

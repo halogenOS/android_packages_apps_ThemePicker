@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"နာရီမျက်နှာပြင်အကျယ်"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d၊ %2$d မှ %3$d အထိ အပိုင်းအခြား"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"ပိတ်ထားသည်၊ %1$d၊ %2$d မှ %3$d အထိ အပိုင်းအခြား"</string>
-    <string name="theme_mode_title">"အပြင်အဆင်"</string>
-    <string name="theme_mode_light">"အလင်း"</string>
-    <string name="theme_mode_dark">"အမှောင်"</string>
-    <string name="theme_mode_dim">"မှိန်"</string>
-    <string name="theme_mode_night_mode_refused">"အမှောင်အပြင်အဆင်ကို ပြောင်း၍မရပါ။ ၎င်းသည် အိပ်ချိန်တွင် ပွင့်ပါက ဆက်တင်များ > ပြသမှု > အမှောင်အပြင်အဆင် တွင် အချိန်ဇယားကို ပြောင်းပါ။"</string>
-    <string name="theme_mode_dim_overlay_refused">"မှိန်သည့်အပြင်အဆင်ကို ပြောင်း၍မရပါ။ အမှားကို မှတ်တမ်းတင်ထားသည်။ ဆက်တင်များ > ပြသမှု တွင် Dimmed theme ကို စမ်းကြည့်ပါ။"</string>
 </resources>

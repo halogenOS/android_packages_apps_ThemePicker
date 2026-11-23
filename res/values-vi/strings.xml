@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Chiều rộng mặt đồng hồ"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, phạm vi từ %2$d đến %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"đã tắt, %1$d, phạm vi từ %2$d đến %3$d"</string>
-    <string name="theme_mode_title">"Giao diện"</string>
-    <string name="theme_mode_light">"Sáng"</string>
-    <string name="theme_mode_dark">"Tối"</string>
-    <string name="theme_mode_dim">"Mờ"</string>
-    <string name="theme_mode_night_mode_refused">"Không thay đổi được giao diện tối. Nếu giao diện này bật vào giờ đi ngủ, hãy thay đổi lịch biểu trong Cài đặt > Màn hình > Giao diện tối."</string>
-    <string name="theme_mode_dim_overlay_refused">"Không thay đổi được giao diện mờ. Đã ghi lại lỗi. Hãy thử Dimmed theme trong Cài đặt > Màn hình."</string>
 </resources>

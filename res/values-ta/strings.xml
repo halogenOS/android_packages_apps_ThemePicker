@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"வாட்ச் முகப்பின் அகலம்"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d முதல் %3$d வரையிலான வரம்பு"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"முடக்கப்பட்டது, %1$d, %2$d முதல் %3$d வரையிலான வரம்பு"</string>
-    <string name="theme_mode_title">"தீம்"</string>
-    <string name="theme_mode_light">"லைட்"</string>
-    <string name="theme_mode_dark">"டார்க்"</string>
-    <string name="theme_mode_dim">"மங்கல்"</string>
-    <string name="theme_mode_night_mode_refused">"டார்க் தீமை மாற்ற முடியவில்லை. உறங்கும் நேரத்தில் அது இயக்கப்பட்டால், அமைப்புகள் > டிஸ்ப்ளே > டார்க் தீம் என்பதில் அதன் அட்டவணையை மாற்றவும்."</string>
-    <string name="theme_mode_dim_overlay_refused">"மங்கல் தீமை மாற்ற முடியவில்லை. பிழை பதிவுசெய்யப்பட்டது. அமைப்புகள் > டிஸ்ப்ளே என்பதில் Dimmed theme அம்சத்தை முயலவும்."</string>
 </resources>

@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Largeur du cadran"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, plage de %2$d à %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"désactivé, %1$d, plage de %2$d à %3$d"</string>
-    <string name="theme_mode_title">"Thème"</string>
-    <string name="theme_mode_light">"Clair"</string>
-    <string name="theme_mode_dark">"Sombre"</string>
-    <string name="theme_mode_dim">"Tamisé"</string>
-    <string name="theme_mode_night_mode_refused">"Impossible de modifier le thème sombre. S'il s'active à l'heure du coucher, modifiez sa programmation dans Paramètres > Écran > Thème sombre."</string>
-    <string name="theme_mode_dim_overlay_refused">"Impossible de modifier le thème tamisé. L'erreur a été enregistrée. Essayez Dimmed theme dans Paramètres > Écran."</string>
 </resources>

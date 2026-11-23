@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Ububanzi bobuso bewashi"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, ibanga elisuka ku-%2$d liye ku-%3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"kuvaliwe, %1$d, ibanga elisuka ku-%2$d liye ku-%3$d"</string>
-    <string name="theme_mode_title">"Itimu"</string>
-    <string name="theme_mode_light">"Ekhanyayo"</string>
-    <string name="theme_mode_dark">"Emnyama"</string>
-    <string name="theme_mode_dim">"Efiphele"</string>
-    <string name="theme_mode_night_mode_refused">"Ayikwazanga ukushintsha itimu emnyama. Uma ivuleka ngesikhathi sokulala, shintsha ishejuli yayo ku-Izilungiselelo > Bonisa > Itimu emnyama."</string>
-    <string name="theme_mode_dim_overlay_refused">"Ayikwazanga ukushintsha itimu efiphele. Iphutha lirekhodiwe. Zama i-Dimmed theme ku-Izilungiselelo > Bonisa."</string>
 </resources>

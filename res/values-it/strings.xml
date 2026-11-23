@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Larghezza del quadrante orologio"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, intervallo da %2$d a %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"disabilitato, %1$d, intervallo da %2$d a %3$d"</string>
-    <string name="theme_mode_title">"Tema"</string>
-    <string name="theme_mode_light">"Chiaro"</string>
-    <string name="theme_mode_dark">"Scuro"</string>
-    <string name="theme_mode_dim">"Tenue"</string>
-    <string name="theme_mode_night_mode_refused">"Impossibile modificare il tema scuro. Se si attiva quando vai a dormire, modificane la pianificazione in Impostazioni > Display > Tema scuro."</string>
-    <string name="theme_mode_dim_overlay_refused">"Impossibile modificare il tema tenue. L'errore è stato registrato. Prova Dimmed theme in Impostazioni > Display."</string>
 </resources>

@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"ඔරලෝසු මුහුණත පළල"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, %2$d සිට %3$d දක්වා පරාසයක පවතී"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"අබල කර ඇත, %1$d, %2$d සිට %3$d දක්වා පරාසයක පවතී"</string>
-    <string name="theme_mode_title">"තේමාව"</string>
-    <string name="theme_mode_light">"ආලෝක"</string>
-    <string name="theme_mode_dark">"අඳුරු"</string>
-    <string name="theme_mode_dim">"මලානික"</string>
-    <string name="theme_mode_night_mode_refused">"අඳුරු තේමාව වෙනස් කළ නොහැකි විය. එය නින්දට යන වේලාවේ ක්‍රියාත්මක වේ නම්, සැකසීම් > සංදර්ශකය > අඳුරු තේමාව තුළ එහි කාලසටහන වෙනස් කරන්න."</string>
-    <string name="theme_mode_dim_overlay_refused">"මලානික තේමාව වෙනස් කළ නොහැකි විය. දෝෂය සටහන් කර ඇත. සැකසීම් > සංදර්ශකය තුළ Dimmed theme උත්සාහ කරන්න."</string>
 </resources>

@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Šírka ciferníka"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, rozsah od %2$d do %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"deaktivované, %1$d, rozsah od %2$d do %3$d"</string>
-    <string name="theme_mode_title">"Motív"</string>
-    <string name="theme_mode_light">"Svetlý"</string>
-    <string name="theme_mode_dark">"Tmavý"</string>
-    <string name="theme_mode_dim">"Stlmený"</string>
-    <string name="theme_mode_night_mode_refused">"Tmavý motív sa nepodarilo zmeniť. Ak sa zapína v čase spánku, zmeňte jeho plán v sekcii Nastavenia > Obrazovka > Tmavý motív."</string>
-    <string name="theme_mode_dim_overlay_refused">"Stlmený motív sa nepodarilo zmeniť. Chyba bola zaznamenaná. Vyskúšajte Dimmed theme v sekcii Nastavenia > Obrazovka."</string>
 </resources>

@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"ความกว้างของหน้าปัดนาฬิกา"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, ช่วงตั้งแต่ %2$d ถึง %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"ปิดใช้แล้ว, %1$d, ช่วงตั้งแต่ %2$d ถึง %3$d"</string>
-    <string name="theme_mode_title">"ธีม"</string>
-    <string name="theme_mode_light">"สว่าง"</string>
-    <string name="theme_mode_dark">"มืด"</string>
-    <string name="theme_mode_dim">"หรี่แสง"</string>
-    <string name="theme_mode_night_mode_refused">"เปลี่ยนธีมมืดไม่ได้ หากธีมเปิดขึ้นในเวลาเข้านอน ให้เปลี่ยนกำหนดการใน การตั้งค่า > จอแสดงผล > ธีมมืด"</string>
-    <string name="theme_mode_dim_overlay_refused">"เปลี่ยนธีมหรี่แสงไม่ได้ บันทึกข้อผิดพลาดไว้แล้ว ลองใช้ Dimmed theme ใน การตั้งค่า > จอแสดงผล"</string>
 </resources>

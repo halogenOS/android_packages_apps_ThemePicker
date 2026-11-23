@@ -16,19 +16,22 @@
 
 package com.android.wallpaper.picker.di.modules
 
+import android.content.Context
 import com.android.customization.model.grid.DefaultShapeGridManager
 import com.android.customization.model.grid.ShapeGridManager
 import com.android.customization.module.logging.AppSessionId
 import com.android.customization.module.logging.AppSessionIdImpl
 import com.android.customization.module.logging.SysUiStatsLoggerFactory
 import com.android.customization.module.logging.SysUiStatsLoggerFactoryImpl
-import com.android.customization.picker.mode.data.overlay.DimOverlay
-import com.android.customization.picker.mode.data.overlay.DimOverlayImpl
 import com.android.customization.picker.mode.shared.util.DarkModeUtil
 import com.android.customization.picker.mode.shared.util.DarkModeUtilImpl
+import com.android.settingslib.thememode.DimOverlay
+import com.android.settingslib.thememode.OverlayManagerDimOverlay
 import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
@@ -40,8 +43,6 @@ abstract class ThemePickerSharedAppModule {
 
     @Binds @Singleton abstract fun bindDarkModeUtil(impl: DarkModeUtilImpl): DarkModeUtil
 
-    @Binds @Singleton abstract fun bindDimOverlay(impl: DimOverlayImpl): DimOverlay
-
     @Binds
     @Singleton
     abstract fun bindGridOptionsManager(impl: DefaultShapeGridManager): ShapeGridManager
@@ -51,4 +52,11 @@ abstract class ThemePickerSharedAppModule {
     abstract fun bindSysUiStatsLoggerFactory(
         impl: SysUiStatsLoggerFactoryImpl
     ): SysUiStatsLoggerFactory
+
+    companion object {
+        @Provides
+        @Singleton
+        fun provideDimOverlay(@ApplicationContext context: Context): DimOverlay =
+            OverlayManagerDimOverlay(context)
+    }
 }

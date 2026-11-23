@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Širina brojčanika"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, raspon od %2$d do %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"onemogućeno, %1$d, raspon od %2$d do %3$d"</string>
-    <string name="theme_mode_title">"Tema"</string>
-    <string name="theme_mode_light">"Svijetla"</string>
-    <string name="theme_mode_dark">"Tamna"</string>
-    <string name="theme_mode_dim">"Prigušena"</string>
-    <string name="theme_mode_night_mode_refused">"Nije moguće promijeniti tamnu temu. Ako se uključuje u vrijeme spavanja, promijenite raspored u Postavke > Prikaz > Tamna tema."</string>
-    <string name="theme_mode_dim_overlay_refused">"Nije moguće promijeniti prigušenu temu. Greška je zabilježena. Pokušajte Dimmed theme u Postavke > Prikaz."</string>
 </resources>

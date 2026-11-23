@@ -65,6 +65,7 @@ android_library {
         "renderscript_toolkit",
         "WallpaperPicker2Lib",
         "SettingsLibSettingsTheme",
+        "SettingsLibThemeMode",
         "SystemUI-statsd",
         "styleprotoslite",
         "androidx.lifecycle_lifecycle-livedata-ktx",

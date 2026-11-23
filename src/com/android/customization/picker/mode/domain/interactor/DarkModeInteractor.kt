@@ -16,95 +16,26 @@
 
 package com.android.customization.picker.mode.domain.interactor
 
-import android.util.Log
-import com.android.customization.picker.mode.data.overlay.DimOverlaySetResult
-import com.android.customization.picker.mode.data.overlay.DimOverlayState
 import com.android.customization.picker.mode.data.repository.DarkModeRepository
-import com.android.customization.picker.mode.data.repository.DarkModeSetResult
-import com.android.customization.picker.mode.shared.model.DimOverlayChange
-import com.android.customization.picker.mode.shared.model.ThemeMode
-import com.android.customization.picker.mode.shared.model.ThemeModeFailure
-import com.android.customization.picker.mode.shared.model.ThemeModeResult
+import com.android.settingslib.thememode.ThemeMode
+import com.android.settingslib.thememode.ThemeModeRepository
+import com.android.settingslib.thememode.ThemeModeResult
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 
 @Singleton
-class DarkModeInteractor @Inject constructor(private val repository: DarkModeRepository) {
+class DarkModeInteractor
+@Inject
+constructor(
+    private val repository: DarkModeRepository,
+    private val themeModeRepository: ThemeModeRepository,
+) {
     val isEnabled = repository.isEnabled
     val isDarkMode = repository.isDarkMode
-
-    val themeMode =
-        combine(isDarkMode, repository.dimOverlayState) { isDarkMode, dimOverlayState ->
-            ThemeMode.of(isDarkMode, dimOverlayState.isEnabled)
-        }
-
-    val availableThemeModes =
-        repository.dimOverlayState.map { dimOverlayState ->
-            ThemeMode.entries.filter {
-                it.dimOverlayChange != DimOverlayChange.ENABLE ||
-                    dimOverlayState is DimOverlayState.Installed
-            }
-        }
+    val themeModeState = themeModeRepository.state
 
     fun setIsDarkMode(isActive: Boolean): ThemeModeResult =
-        setNightMode(isActive, hasChangedDimOverlay = false)
+        themeModeRepository.applyNightMode(isActive)
 
-    fun setThemeMode(mode: ThemeMode): ThemeModeResult =
-        when (mode.dimOverlayChange) {
-            DimOverlayChange.KEEP -> setNightMode(mode.isNightMode, hasChangedDimOverlay = false)
-            DimOverlayChange.ENABLE ->
-                setDimOverlayAndNightMode(
-                    isDimOverlayEnabled = true,
-                    isNightMode = mode.isNightMode,
-                )
-            DimOverlayChange.DISABLE ->
-                setDimOverlayAndNightMode(
-                    isDimOverlayEnabled = false,
-                    isNightMode = mode.isNightMode,
-                )
-        }
-
-    private fun setDimOverlayAndNightMode(
-        isDimOverlayEnabled: Boolean,
-        isNightMode: Boolean,
-    ): ThemeModeResult =
-        when (val dimOverlayResult = repository.setIsDimOverlayEnabled(isDimOverlayEnabled)) {
-            is DimOverlaySetResult.Refused ->
-                ThemeModeFailure.DimOverlayRefused(dimOverlayResult.cause)
-            DimOverlaySetResult.Unchanged -> setNightMode(isNightMode, hasChangedDimOverlay = false)
-            DimOverlaySetResult.Changed ->
-                setNightMode(isNightMode, hasChangedDimOverlay = true).also { result ->
-                    if (result == ThemeModeFailure.NightModeRefused) {
-                        restoreDimOverlay(isEnabled = !isDimOverlayEnabled)
-                    }
-                }
-        }
-
-    private fun setNightMode(isNightMode: Boolean, hasChangedDimOverlay: Boolean): ThemeModeResult =
-        when (repository.setIsDarkMode(isNightMode)) {
-            DarkModeSetResult.ALREADY_SET ->
-                ThemeModeResult.Applied(
-                    hasChangedNightMode = false,
-                    hasChangedDimOverlay = hasChangedDimOverlay,
-                )
-            DarkModeSetResult.CHANGED ->
-                ThemeModeResult.Applied(
-                    hasChangedNightMode = true,
-                    hasChangedDimOverlay = hasChangedDimOverlay,
-                )
-            DarkModeSetResult.REFUSED -> ThemeModeFailure.NightModeRefused
-        }
-
-    private fun restoreDimOverlay(isEnabled: Boolean) {
-        val result = repository.setIsDimOverlayEnabled(isEnabled)
-        if (result is DimOverlaySetResult.Refused) {
-            Log.w(TAG, "The system did not restore the dim overlay", result.cause)
-        }
-    }
-
-    private companion object {
-        const val TAG = "DarkModeInteractor"
-    }
+    fun setThemeMode(mode: ThemeMode): ThemeModeResult = themeModeRepository.apply(mode)
 }

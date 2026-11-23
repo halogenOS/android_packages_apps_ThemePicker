@@ -3,6 +3,9 @@
 
 package com.android.customization.picker.mode.data.overlay
 
+import com.android.settingslib.thememode.DimOverlay
+import com.android.settingslib.thememode.DimOverlaySetResult
+import com.android.settingslib.thememode.DimOverlayState
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow

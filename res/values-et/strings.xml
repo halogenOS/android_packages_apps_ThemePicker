@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"Kellakuva laius"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, vahemik on %2$d kuni %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"keelatud, %1$d, vahemik on %2$d kuni %3$d"</string>
-    <string name="theme_mode_title">"Teema"</string>
-    <string name="theme_mode_light">"Hele"</string>
-    <string name="theme_mode_dark">"Tume"</string>
-    <string name="theme_mode_dim">"Hämar"</string>
-    <string name="theme_mode_night_mode_refused">"Tumedat teemat ei õnnestunud muuta. Kui see lülitub sisse magamaminekuajal, muutke ajakava jaotises Seaded > Kuvamine > Tume teema."</string>
-    <string name="theme_mode_dim_overlay_refused">"Hämarat teemat ei õnnestunud muuta. Viga logiti. Proovige jaotises Seaded > Kuvamine valikut Dimmed theme."</string>
 </resources>

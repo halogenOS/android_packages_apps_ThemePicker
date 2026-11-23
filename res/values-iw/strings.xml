@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"רוחב תצוגת השעון"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, טווח מ-%2$d עד %3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"מושבת, %1$d, טווח מ-%2$d עד %3$d"</string>
-    <string name="theme_mode_title">"עיצוב"</string>
-    <string name="theme_mode_light">"בהיר"</string>
-    <string name="theme_mode_dark">"כהה"</string>
-    <string name="theme_mode_dim">"מעומעם"</string>
-    <string name="theme_mode_night_mode_refused">"לא ניתן לשנות את העיצוב הכהה. אם הוא מופעל בשעת השינה, צריך לשנות את לוח הזמנים שלו בהגדרות > תצוגה > עיצוב כהה."</string>
-    <string name="theme_mode_dim_overlay_refused">"לא ניתן לשנות את העיצוב המעומעם. השגיאה נרשמה. אפשר לנסות את Dimmed theme בהגדרות > תצוגה."</string>
 </resources>

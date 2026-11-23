@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"시계 페이스 너비"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, 범위: %2$d~%3$d"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"사용 중지됨, %1$d, 범위: %2$d~%3$d"</string>
-    <string name="theme_mode_title">"테마"</string>
-    <string name="theme_mode_light">"밝게"</string>
-    <string name="theme_mode_dark">"어둡게"</string>
-    <string name="theme_mode_dim">"흐리게"</string>
-    <string name="theme_mode_night_mode_refused">"어두운 테마를 변경할 수 없습니다. 취침 시간에 사용 설정되는 경우 설정 > 디스플레이 > 어두운 테마에서 일정을 변경하세요."</string>
-    <string name="theme_mode_dim_overlay_refused">"흐린 테마를 변경할 수 없습니다. 오류가 기록되었습니다. 설정 > 디스플레이에서 Dimmed theme을 사용해 보세요."</string>
 </resources>

@@ -190,10 +190,4 @@
     <string name="clock_face_width" msgid="5818129719338363570">"ਘੜੀ ਦੇ ਫ਼ੇਸ ਦੀ ਚੌੜਾਈ"</string>
     <string name="enabled_slider_state_description_template" msgid="110185389957126478">"%1$d, ਰੇਂਜ %2$d ਤੋਂ %3$d ਤੱਕ"</string>
     <string name="disabled_slider_state_description_template" msgid="660230299054431711">"ਬੰਦ ਕੀਤਾ ਗਿਆ, %1$d, ਰੇਂਜ %2$d ਤੋਂ %3$d ਤੱਕ"</string>
-    <string name="theme_mode_title">"ਥੀਮ"</string>
-    <string name="theme_mode_light">"ਹਲਕਾ"</string>
-    <string name="theme_mode_dark">"ਗੂੜ੍ਹਾ"</string>
-    <string name="theme_mode_dim">"ਮੱਧਮ"</string>
-    <string name="theme_mode_night_mode_refused">"ਗੂੜ੍ਹਾ ਥੀਮ ਬਦਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਜੇ ਇਹ ਸੌਣ ਦੇ ਸਮੇਂ ਚਾਲੂ ਹੁੰਦਾ ਹੈ, ਤਾਂ ਸੈਟਿੰਗਾਂ > ਡਿਸਪਲੇ > ਗੂੜ੍ਹਾ ਥੀਮ ਵਿੱਚ ਇਸਦੀ ਸਮਾਂ-ਸੂਚੀ ਬਦਲੋ।"</string>
-    <string name="theme_mode_dim_overlay_refused">"ਮੱਧਮ ਥੀਮ ਬਦਲਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਗੜਬੜ ਨੂੰ ਲੌਗ ਕੀਤਾ ਗਿਆ ਹੈ। ਸੈਟਿੰਗਾਂ > ਡਿਸਪਲੇ ਵਿੱਚ Dimmed theme ਵਰਤ ਕੇ ਦੇਖੋ।"</string>
 </resources>

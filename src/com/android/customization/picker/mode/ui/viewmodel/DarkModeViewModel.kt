@@ -19,9 +19,9 @@ package com.android.customization.picker.mode.ui.viewmodel
 import android.util.Log
 import com.android.customization.module.logging.ThemesUserEventLogger
 import com.android.customization.picker.mode.domain.interactor.DarkModeInteractor
-import com.android.customization.picker.mode.shared.model.ThemeMode
-import com.android.customization.picker.mode.shared.model.ThemeModeFailure
-import com.android.customization.picker.mode.shared.model.ThemeModeResult
+import com.android.settingslib.thememode.ThemeMode
+import com.android.settingslib.thememode.ThemeModeFailure
+import com.android.settingslib.thememode.ThemeModeResult
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import dagger.hilt.android.scopes.ViewModelScoped
 import javax.inject.Inject
@@ -47,8 +47,7 @@ constructor(
     /** Whether the dark theme is applied to the system */
     val isDarkMode = interactor.isDarkMode
     val isEnabled = interactor.isEnabled
-    val themeMode = interactor.themeMode
-    val availableThemeModes = interactor.availableThemeModes
+    val themeModeState = interactor.themeModeState
 
     private val _isApplying = MutableStateFlow(false)
     val isApplying = _isApplying.asStateFlow()
