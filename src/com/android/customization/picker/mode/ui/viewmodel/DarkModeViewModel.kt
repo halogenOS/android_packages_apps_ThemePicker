@@ -20,7 +20,7 @@ import android.util.Log
 import com.android.customization.module.logging.ThemesUserEventLogger
 import com.android.customization.picker.mode.domain.interactor.DarkModeInteractor
 import com.android.settingslib.thememode.ThemeMode
-import com.android.settingslib.thememode.ThemeModeFailure
+import com.android.settingslib.thememode.ThemeModeApplier
 import com.android.settingslib.thememode.ThemeModeResult
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import dagger.hilt.android.scopes.ViewModelScoped
@@ -32,7 +32,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -49,11 +48,11 @@ constructor(
     val isEnabled = interactor.isEnabled
     val themeModeState = interactor.themeModeState
 
-    private val _isApplying = MutableStateFlow(false)
-    val isApplying = _isApplying.asStateFlow()
-
-    private val _themeModeFailure = MutableStateFlow<ThemeModeFailure?>(null)
-    val themeModeFailure = _themeModeFailure.asStateFlow()
+    private val themeModeApplier = ThemeModeApplier { mode ->
+        applyAndLog(mode.isNightMode) { interactor.setThemeMode(mode) }
+    }
+    val isApplying = themeModeApplier.isApplying
+    val themeModeFailure = themeModeApplier.failure
 
     private val _overridingIsDarkMode = MutableStateFlow<Boolean?>(null)
     val overridingIsDarkMode = _overridingIsDarkMode.asStateFlow()
@@ -87,39 +86,30 @@ constructor(
         _overridingIsDarkMode.value = null
     }
 
-    suspend fun applyThemeMode(mode: ThemeMode) {
-        if (isEnabled.first()) {
-            _themeModeFailure.value =
-                applyAndLog(mode.isNightMode) { interactor.setThemeMode(mode) } as? ThemeModeFailure
-        }
+    suspend fun requestThemeMode(mode: ThemeMode) {
+        if (isEnabled.first()) themeModeApplier.request(mode)
     }
+
+    suspend fun applyRequestedThemeModes() = themeModeApplier.applyRequestedModes()
 
     private suspend fun applyAndLog(
         isNightMode: Boolean,
-        apply: () -> ThemeModeResult,
+        apply: suspend () -> ThemeModeResult,
     ): ThemeModeResult = coroutineScope {
-        _isApplying.value = true
-        try {
-            // Night mode and overlay changes reach the picker as configuration changes after
-            // apply() returns, so the waits subscribe before it runs.
-            val nightModeUpdate =
-                launch(start = CoroutineStart.UNDISPATCHED) { isDarkMode.drop(1).first() }
-            val colorsUpdate =
-                launch(start = CoroutineStart.UNDISPATCHED) {
-                    colorUpdateViewModel.systemColorsUpdatedNoReplay.first()
-                }
-            val result = apply()
-            val applied = result as? ThemeModeResult.Applied
-            nightModeUpdate.joinOrCancel(applied?.hasChangedNightMode == true)
-            colorsUpdate.joinOrCancel(applied?.hasChangedSystemColors == true)
-            when {
-                applied == null -> Log.w(TAG, "The system did not apply the theme: $result")
-                applied.hasChangedNightMode -> logger.logDarkThemeApplied(isNightMode)
+        // Night mode and overlay changes reach the picker as configuration changes after
+        // apply() returns, so the wait subscribes before it runs.
+        val colorsUpdate =
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                colorUpdateViewModel.systemColorsUpdatedNoReplay.first()
             }
-            result
-        } finally {
-            _isApplying.value = false
+        val result = apply()
+        val applied = result as? ThemeModeResult.Applied
+        colorsUpdate.joinOrCancel(applied?.hasChangedSystemColors == true)
+        when {
+            applied == null -> Log.w(TAG, "The system did not apply the theme: $result")
+            applied.hasChangedNightMode -> logger.logDarkThemeApplied(isNightMode)
         }
+        result
     }
 
     private suspend fun Job.joinOrCancel(shouldJoin: Boolean) = if (shouldJoin) join() else cancel()

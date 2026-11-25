@@ -12,34 +12,25 @@
     android:paddingHorizontal="@dimen/customization_option_entry_horizontal_padding"
     android:paddingVertical="@dimen/customization_option_entry_vertical_padding">
 
-    <LinearLayout
+    <com.android.settingslib.thememode.ui.TitleFirstControlsRow
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        app:titleFirstControlsRowTitle="@id/option_entry_title">
 
         <TextView
             android:id="@+id/option_entry_title"
             style="@style/CustomizationOptionEntryTitleTextStyle"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_marginVertical="8dp"
             android:layout_marginEnd="@dimen/customization_option_entry_text_margin_end"
             android:text="@string/theme_mode_title" />
 
-        <com.google.android.material.progressindicator.CircularProgressIndicator
-            android:id="@+id/theme_mode_progress"
+        <include
+            layout="@layout/theme_mode_controls"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="8dp"
-            android:indeterminate="true"
-            android:visibility="invisible"
-            android:theme="@style/Theme.Material3.DynamicColors.DayNight"
-            app:indicatorSize="20dp"
-            app:trackThickness="2dp" />
-
-        <include layout="@layout/theme_mode_buttons" />
-    </LinearLayout>
+            android:layout_height="wrap_content" />
+    </com.android.settingslib.thememode.ui.TitleFirstControlsRow>
 
     <TextView
         android:id="@+id/option_entry_description"

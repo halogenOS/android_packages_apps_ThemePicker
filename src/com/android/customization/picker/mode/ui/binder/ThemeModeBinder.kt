@@ -23,7 +23,6 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.progressindicator.CircularProgressIndicator
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 object ThemeModeBinder {
@@ -38,7 +37,8 @@ object ThemeModeBinder {
         val group: MaterialButtonToggleGroup =
             view.requireViewById(ThemeModeR.id.theme_mode_buttons)
         val themeModeButtons = ThemeModeButtons(group)
-        val progress: CircularProgressIndicator = view.requireViewById(R.id.theme_mode_progress)
+        val progress: CircularProgressIndicator =
+            view.requireViewById(ThemeModeR.id.theme_mode_progress)
         val failure: TextView = view.requireViewById(R.id.option_entry_description)
 
         ColorUpdateBinder.bind(
@@ -50,12 +50,8 @@ object ThemeModeBinder {
 
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                launch {
-                    combine(viewModel.isEnabled, viewModel.isApplying) { isEnabled, isApplying ->
-                            isEnabled && !isApplying
-                        }
-                        .collect { canApply -> themeModeButtons.setEnabled(canApply) }
-                }
+                launch { viewModel.applyRequestedThemeModes() }
+                launch { viewModel.isEnabled.collect { themeModeButtons.setEnabled(it) } }
                 launch { viewModel.isApplying.collect { progress.isInvisible = !it } }
                 launch {
                     viewModel.themeModeFailure.collect { themeModeFailure ->
@@ -88,7 +84,7 @@ object ThemeModeBinder {
                     }
                 }
                 themeModeButtons.setOnThemeModeClickListener { mode ->
-                    launch { viewModel.applyThemeMode(mode) }
+                    launch { viewModel.requestThemeMode(mode) }
                 }
             }
         }

@@ -34,8 +34,8 @@ constructor(
     val isDarkMode = repository.isDarkMode
     val themeModeState = themeModeRepository.state
 
-    fun setIsDarkMode(isActive: Boolean): ThemeModeResult =
+    suspend fun setIsDarkMode(isActive: Boolean): ThemeModeResult =
         themeModeRepository.applyNightMode(isActive)
 
-    fun setThemeMode(mode: ThemeMode): ThemeModeResult = themeModeRepository.apply(mode)
+    suspend fun setThemeMode(mode: ThemeMode): ThemeModeResult = themeModeRepository.apply(mode)
 }
