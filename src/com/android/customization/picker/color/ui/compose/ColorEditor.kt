@@ -48,6 +48,7 @@ import com.android.customization.picker.color.ui.viewmodel.StyleOptionViewModel
 import com.android.customization.picker.color.ui.viewmodel.SwatchFill
 import com.android.customization.picker.color.ui.viewmodel.colors
 import com.android.customization.picker.color.ui.viewmodel.label
+import com.android.customization.picker.common.ui.compose.DrillDownFloatingSheet
 import com.android.customization.picker.common.ui.compose.LabeledOption
 import com.android.themepicker.R
 
@@ -69,8 +70,11 @@ internal fun ColorEditor(
     val hueLabel = stringResource(R.string.color_hue_label)
 
     DrillDownFloatingSheet(
+        isOpen = true,
         onCancel = viewModel::close,
         onConfirm = viewModel::save,
+        cancelDescription = stringResource(R.string.color_variant_editor_revert),
+        confirmDescription = stringResource(R.string.color_variant_editor_apply),
         isConfirmEnabled = draft.canSave && isEnabled,
         isConfirmInProgress = status == ColorEditorStatus.SAVING,
         isCancelEnabled = isEnabled,

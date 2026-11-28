@@ -70,8 +70,8 @@ import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.android.compose.grid.VerticalGrid
-import com.android.customization.picker.color.ui.compose.CustomColorScheme
-import com.android.customization.picker.color.ui.compose.LocalAnimatedColorScheme
+import com.android.customization.picker.common.ui.compose.CustomColorScheme
+import com.android.customization.picker.common.ui.compose.LocalAnimatedColorScheme
 import com.android.internal.policy.SystemBarUtils
 import com.android.themepicker.R
 import com.android.wallpaper.picker.common.preview.ui.binder.BasePreviewBinder.MEDIA_OVERLAY_SURFACE_LAYER

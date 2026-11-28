@@ -23,8 +23,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.android.customization.picker.color.ui.compose.CustomColorScheme
-import com.android.customization.picker.color.ui.compose.LocalAnimatedColorScheme
+import com.android.customization.picker.common.ui.compose.CustomColorScheme
+import com.android.customization.picker.common.ui.compose.LocalAnimatedColorScheme
 
 /** An abstract version of the widget picker, intended for previewing colors in the color picker. */
 @Composable

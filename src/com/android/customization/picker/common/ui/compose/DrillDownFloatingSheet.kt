@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.android.customization.picker.color.ui.compose
+package com.android.customization.picker.common.ui.compose
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +40,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -48,13 +47,18 @@ import com.android.themepicker.R
 
 /**
  * UI for the drill down to fine tune a selected option. This includes a floating bottom sheet and a
- * cancel and confirm button. While [isConfirmInProgress], the confirm button shows progress. Cancel
- * and back do nothing while [isCancelEnabled] is `false`.
+ * cancel and confirm button, which [cancelDescription] and [confirmDescription] describe. While
+ * [isConfirmInProgress], the confirm button shows progress. Cancel and back do nothing while
+ * [isCancelEnabled] is `false`. Back reaches the sheet only while [isOpen], so a sheet that fades
+ * out leaves it to the one in its place.
  */
 @Composable
 fun DrillDownFloatingSheet(
+    isOpen: Boolean,
     onCancel: () -> Unit,
     onConfirm: () -> Unit,
+    cancelDescription: String,
+    confirmDescription: String,
     modifier: Modifier = Modifier,
     isConfirmEnabled: Boolean = true,
     isConfirmInProgress: Boolean = false,
@@ -63,8 +67,7 @@ fun DrillDownFloatingSheet(
 ) {
     val colorScheme: CustomColorScheme = LocalAnimatedColorScheme.current
 
-    // Handle back navigation when color variant picker is active.
-    BackHandler {
+    BackHandler(enabled = isOpen) {
         if (isCancelEnabled) {
             onCancel()
         }
@@ -91,7 +94,7 @@ fun DrillDownFloatingSheet(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement =
-                Arrangement.spacedBy(dimensionResource(R.dimen.clock_font_apply_padding_start)),
+                Arrangement.spacedBy(dimensionResource(R.dimen.drill_down_sheet_button_spacing)),
         ) {
             Button(
                 modifier = Modifier.width(72.dp).height(56.dp),
@@ -107,7 +110,7 @@ fun DrillDownFloatingSheet(
             ) {
                 Icon(
                     painter = painterResource(com.android.wallpaper.R.drawable.ic_close),
-                    contentDescription = stringResource(R.string.color_variant_editor_revert),
+                    contentDescription = cancelDescription,
                     modifier = Modifier.size(24.dp),
                 )
             }
@@ -121,11 +124,12 @@ fun DrillDownFloatingSheet(
                         contentColor = colorScheme.onPrimary,
                     ),
             ) {
-                val confirmLabel = stringResource(R.string.color_variant_editor_apply)
                 if (isConfirmInProgress) {
                     CircularProgressIndicator(
                         modifier =
-                            Modifier.size(24.dp).semantics { contentDescription = confirmLabel },
+                            Modifier.size(24.dp).semantics {
+                                contentDescription = confirmDescription
+                            },
                         color = colorScheme.onSurface,
                         strokeWidth = 2.5.dp,
                     )
@@ -133,7 +137,7 @@ fun DrillDownFloatingSheet(
                     Icon(
                         painter =
                             painterResource(com.android.wallpaper.R.drawable.ic_check_wallpaper),
-                        contentDescription = confirmLabel,
+                        contentDescription = confirmDescription,
                         modifier = Modifier.size(24.dp),
                     )
                 }
