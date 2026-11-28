@@ -20,6 +20,7 @@ import android.content.Context
 import android.graphics.fonts.FontManager
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.os.ServiceSpecificException
 import android.util.Log
 import com.android.customization.picker.font.shared.model.FontOrigin
 import com.android.customization.picker.font.shared.model.InstalledFontFamily
@@ -108,27 +109,22 @@ constructor(
             _defaultFamily.value = default?.takeIf { it.isNotEmpty() }
         }
 
-    suspend fun setActive(familyName: String?): Int =
+    suspend fun setActive(familyName: String?): Result<Unit> =
         withContext(bgDispatcher) {
-            val manager = fontManager ?: return@withContext FontManager.RESULT_ERROR_FONT_UPDATER_DISABLED
-            val code = manager.setActiveCustomFontFamily(familyName)
-            if (code == FontManager.RESULT_SUCCESS) {
-                _activeFamily.value = familyName
-            }
-            code
+            withFontManager { it.setActiveCustomFontFamily(familyName).toResult() }
+                .onSuccess { _activeFamily.value = familyName }
         }
 
-    suspend fun remove(familyName: String): Int =
+    suspend fun remove(familyName: String): Result<Unit> =
         withContext(bgDispatcher) {
-            val manager = fontManager ?: return@withContext FontManager.RESULT_ERROR_FONT_UPDATER_DISABLED
-            val code = manager.removeCustomFontFamily(familyName)
-            if (code == FontManager.RESULT_SUCCESS) {
-                _installedFamilies.value = _installedFamilies.value.filterNot { it == familyName }
-                if (_activeFamily.value == familyName) {
-                    _activeFamily.value = null
+            withFontManager { it.removeCustomFontFamily(familyName).toResult() }
+                .onSuccess {
+                    _installedFamilies.value =
+                        _installedFamilies.value.filterNot { family -> family == familyName }
+                    if (_activeFamily.value == familyName) {
+                        _activeFamily.value = null
+                    }
                 }
-            }
-            code
         }
 
     /**
@@ -147,12 +143,11 @@ constructor(
      */
     suspend fun installFromUris(uris: List<Uri>): Result<List<String>> =
         withContext(bgDispatcher) {
-            val manager = fontManager
-                ?: return@withContext Result.failure(IllegalStateException("FontManager unavailable"))
-            Log.d(TAG, "installFromUris: streaming ${uris.size} file(s) through pipes")
-            runCatching {
-                installStreams(manager, uris.map { uri -> { openFontStream(uri) } })
-            }.onFailure { e -> Log.e(TAG, "installFromUris: failed", e) }
+            withFontManager { manager ->
+                Log.d(TAG, "installFromUris: streaming ${uris.size} file(s) through pipes")
+                runCatching { installStreams(manager, uris.map { uri -> { openFontStream(uri) } }) }
+                    .onFailure { e -> Log.e(TAG, "installFromUris: failed", e) }
+            }
         }
 
     /**
@@ -161,17 +156,29 @@ constructor(
      */
     suspend fun installFromZip(uri: Uri): Result<List<String>> =
         withContext(bgDispatcher) {
-            val manager = fontManager
-                ?: return@withContext Result.failure(IllegalStateException("FontManager unavailable"))
-            Log.d(TAG, "installFromZip: expanding $uri")
-            runCatching {
-                val fonts = readFontEntriesFromZip(uri)
-                if (fonts.isEmpty()) {
-                    throw IOException("No font files found in archive")
-                }
-                installStreams(manager, fonts.map { bytes -> { ByteArrayInputStream(bytes) } })
-            }.onFailure { e -> Log.e(TAG, "installFromZip: failed", e) }
+            withFontManager { manager ->
+                Log.d(TAG, "installFromZip: expanding $uri")
+                runCatching {
+                        val fonts = readFontEntriesFromZip(uri)
+                        if (fonts.isEmpty()) {
+                            throw IOException("No font files found in archive")
+                        }
+                        installStreams(
+                            manager,
+                            fonts.map { bytes -> { ByteArrayInputStream(bytes) } },
+                        )
+                    }
+                    .onFailure { e -> Log.e(TAG, "installFromZip: failed", e) }
+            }
         }
+
+    private inline fun <T> withFontManager(block: (FontManager) -> Result<T>): Result<T> =
+        fontManager?.let(block) ?: Result.failure(IllegalStateException("FontManager unavailable"))
+
+    /** Turns a [FontManager] result code into success, or into the failure that carries it. */
+    private fun Int.toResult(): Result<Unit> =
+        if (this == FontManager.RESULT_SUCCESS) Result.success(Unit)
+        else Result.failure(ServiceSpecificException(this))
 
     private fun openFontStream(uri: Uri): InputStream =
         context.contentResolver.openInputStream(uri)

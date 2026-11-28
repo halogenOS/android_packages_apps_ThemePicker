@@ -16,7 +16,6 @@
 
 package com.android.customization.picker.font.domain.interactor
 
-import android.graphics.fonts.FontManager
 import android.net.Uri
 import com.android.customization.picker.font.data.repository.FontRepository
 import javax.inject.Inject
@@ -49,18 +48,16 @@ class FontInteractor @Inject constructor(private val repository: FontRepository)
         _pendingSelection.value = Selection.Unset
     }
 
-    /** Commits the pending selection, returns the framework result code or `RESULT_SUCCESS` no-op. */
-    suspend fun applyPending(): Int {
+    /** Commits the pending selection, and succeeds at once when nothing is pending. */
+    suspend fun applyPending(): Result<Unit> {
         val pending = _pendingSelection.value
-        if (pending !is Selection.Value) return FontManager.RESULT_SUCCESS
-        val code = repository.setActive(pending.familyName)
-        if (code == FontManager.RESULT_SUCCESS) {
+        if (pending !is Selection.Value) return Result.success(Unit)
+        return repository.setActive(pending.familyName).onSuccess {
             _pendingSelection.value = Selection.Unset
         }
-        return code
     }
 
-    suspend fun remove(familyName: String): Int {
+    suspend fun remove(familyName: String): Result<Unit> {
         if ((_pendingSelection.value as? Selection.Value)?.familyName == familyName) {
             _pendingSelection.value = Selection.Unset
         }

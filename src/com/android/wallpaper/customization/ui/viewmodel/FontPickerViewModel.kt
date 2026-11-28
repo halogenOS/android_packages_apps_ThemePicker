@@ -109,9 +109,9 @@ constructor(
             } else {
                 {
                     interactor.setPending(target)
-                    val code = interactor.applyPending()
+                    val applied = interactor.applyPending()
                     overridingFamily.value = null
-                    if (code == android.graphics.fonts.FontManager.RESULT_SUCCESS) {
+                    if (applied.isSuccess) {
                         restartRequired.tryEmit(Unit)
                     }
                 }
@@ -120,7 +120,7 @@ constructor(
 
     suspend fun refresh() = interactor.refresh()
 
-    suspend fun remove(familyName: String): Int = interactor.remove(familyName)
+    suspend fun remove(familyName: String): Result<Unit> = interactor.remove(familyName)
 
     suspend fun installFromUri(uri: Uri): Result<String> = interactor.installFromUri(uri)
 
