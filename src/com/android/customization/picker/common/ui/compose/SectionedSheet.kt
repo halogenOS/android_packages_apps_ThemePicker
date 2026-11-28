@@ -21,6 +21,9 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -41,9 +45,10 @@ private val SelectionGap = 3.dp
 private val SelectionRingWidth = 3.dp
 private val RingInset = SelectionGap + SelectionRingWidth
 
-// Design choice: the grid gets at most half of the screen height, so the previews above the sheet
-// remain visible. The previews take the space the sheet leaves, so their size cannot set it.
-private const val GRID_SCREEN_HEIGHT_FRACTION = 0.5f
+// Design choice: the part of a sheet that scrolls gets at most half of the screen height, so the
+// previews above the sheet remain visible. The previews take the space the sheet leaves, so their
+// size cannot set it.
+private const val SCROLLING_PART_SCREEN_HEIGHT_FRACTION = 0.5f
 
 /**
  * A floating sheet with a grid of options in titled sections. The [header] above the grid shows the
@@ -59,7 +64,6 @@ internal fun SectionedSheet(
     sections: LazyGridScope.() -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val gridMaxHeight = LocalConfiguration.current.screenHeightDp.dp * GRID_SCREEN_HEIGHT_FRACTION
     Column(
         modifier =
             modifier
@@ -72,17 +76,34 @@ internal fun SectionedSheet(
             header()
             HorizontalDivider(color = colorScheme.outlineVariant)
         }
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = ringSizeOf(optionSize)),
-            modifier = Modifier.fillMaxWidth().heightIn(max = gridMaxHeight),
-            contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = sections,
-        )
+        SectionedOptionGrid(optionSize = optionSize, sections = sections)
         HorizontalDivider(color = colorScheme.outlineVariant)
         footer()
     }
 }
+
+/**
+ * The grid of a [SectionedSheet]: options in titled sections, each row with as many
+ * [LabeledOption]s of [optionSize] as fit the width.
+ */
+@Composable
+internal fun SectionedOptionGrid(
+    optionSize: Dp,
+    modifier: Modifier = Modifier,
+    sections: LazyGridScope.() -> Unit,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = ringSizeOf(optionSize)),
+        modifier = modifier.fillMaxWidth().heightIn(max = sheetScrollingPartMaxHeight()),
+        contentPadding = PaddingValues(start = 14.dp, end = 14.dp, bottom = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        content = sections,
+    )
+}
+
+@Composable
+internal fun sheetScrollingPartMaxHeight(): Dp =
+    LocalConfiguration.current.screenHeightDp.dp * SCROLLING_PART_SCREEN_HEIGHT_FRACTION
 
 @Composable
 internal fun SectionedSheetFooter(
@@ -97,10 +118,13 @@ internal fun SectionedSheetFooter(
     )
 }
 
-/** Header of a [SectionedSheet]: a sample of the previewed option, its name and its details. */
+/**
+ * Header of a [SectionedSheet]: a sample of the previewed option, its name and its details, each
+ * left out where `null`.
+ */
 @Composable
 internal fun SectionedSheetHeader(
-    name: String,
+    name: String?,
     details: String?,
     sample: @Composable () -> Unit,
     action: (@Composable () -> Unit)? = null,
@@ -116,13 +140,15 @@ internal fun SectionedSheetHeader(
     ) {
         sample()
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = name,
-                style = MaterialTheme.typography.titleMedium,
-                color = colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            if (name != null) {
+                Text(
+                    text = name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = colorScheme.onSurface,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (details != null) {
                 Text(
                     text = details,
@@ -132,6 +158,27 @@ internal fun SectionedSheetHeader(
             }
         }
         action?.invoke()
+    }
+}
+
+/** The pencil in the action place of a [SectionedSheetHeader]. */
+@Composable
+internal fun SectionedSheetEditButton(onClick: () -> Unit, description: String) {
+    val colorScheme = MaterialTheme.colorScheme
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(36.dp),
+        colors =
+            IconButtonDefaults.iconButtonColors(
+                containerColor = colorScheme.surfaceContainer,
+                contentColor = colorScheme.onSurface,
+            ),
+    ) {
+        Icon(
+            painter = painterResource(com.android.wallpaper.R.drawable.ic_edit),
+            contentDescription = description,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 

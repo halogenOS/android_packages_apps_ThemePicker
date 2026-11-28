@@ -513,12 +513,12 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                         }
                     }
                     launch {
-                        optionsViewModel.fontPickerViewModel.previewingFont
-                            .filterNotNull()
-                            .collect { font ->
-                                optionFontDescription?.let { TextViewBinder.bind(it, font.name) }
-                                optionFontSample?.typeface = font.createTypeface()
+                        optionsViewModel.fontPickerViewModel.previewedChoice.collect { choice ->
+                            optionFontDescription?.let {
+                                it.text = choice.name?.asString(it.context)
                             }
+                            optionFontSample?.typeface = choice.typefaceFamily.createTypeface()
+                        }
                     }
                 }
 

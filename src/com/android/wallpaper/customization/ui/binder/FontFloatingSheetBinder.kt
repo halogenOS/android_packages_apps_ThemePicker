@@ -19,11 +19,15 @@ package com.android.wallpaper.customization.ui.binder
 import android.app.AlertDialog
 import android.net.Uri
 import android.os.PowerManager
+import android.view.View
 import android.widget.Toast
+import androidx.annotation.StringRes
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.android.customization.picker.font.ui.compose.FontSheet
@@ -49,17 +53,25 @@ object FontFloatingSheetBinder {
         view.setViewCompositionStrategy(
             ViewCompositionStrategy.DisposeOnLifecycleDestroyed(lifecycleOwner)
         )
-        view.setContent { FontSheet(viewModel = viewModel, onInstallFont = onInstallFont) }
+        view.setContent {
+            val isApplying by optionsViewModel.isApplyInProgress.collectAsStateWithLifecycle()
+            FontSheet(viewModel = viewModel, onInstallFont = onInstallFont, isApplying = isApplying)
+        }
 
         lifecycleOwner.lifecycleScope.launch {
             lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.refresh()
+                launch {
+                    viewModel.applyFailed.collect {
+                        showLongToast(view, R.string.font_picker_apply_failed)
+                    }
+                }
                 launch {
                     viewModel.restartRequired.collect {
                         AlertDialog.Builder(view.context)
                             .setTitle(R.string.font_picker_restart_dialog_title)
                             .setMessage(R.string.font_picker_restart_dialog_message)
-                            .setPositiveButton(R.string.font_picker_restart_dialog_positive) { _, _ ->
+                            .setPositiveButton(R.string.font_picker_restart_dialog_positive) { _, _
+                                ->
                                 view.context
                                     .getSystemService(PowerManager::class.java)
                                     ?.reboot(null)
@@ -69,8 +81,13 @@ object FontFloatingSheetBinder {
                             .show()
                     }
                 }
+                viewModel.refresh()
             }
         }
+    }
+
+    private fun showLongToast(view: View, @StringRes message: Int) {
+        Toast.makeText(view.context, message, Toast.LENGTH_LONG).show()
     }
 
     private fun installFonts(

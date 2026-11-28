@@ -18,51 +18,23 @@ package com.android.customization.picker.font.domain.interactor
 
 import android.net.Uri
 import com.android.customization.picker.font.data.repository.FontRepository
+import custom.graphics.fonts.FontSelection
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * Domain entry point for font customization. Holds the user's _pending_ selection while the
- * apply button is showing, and commits it through [FontRepository] when apply is invoked.
- */
 @Singleton
 class FontInteractor @Inject constructor(private val repository: FontRepository) {
 
     val families = repository.families
-    val activeFamily = repository.activeFamily
-    val defaultFamily = repository.defaultFamily
+    val useCases = repository.useCases
+    val selection = repository.selection
 
-    private val _pendingSelection = MutableStateFlow<Selection>(Selection.Unset)
-    val pendingSelection: StateFlow<Selection> = _pendingSelection.asStateFlow()
+    suspend fun refresh(): Result<Unit> = repository.refresh()
 
-    suspend fun refresh() = repository.refresh()
+    suspend fun setSelection(selection: FontSelection): Result<Unit> =
+        repository.setSelection(selection)
 
-    fun setPending(familyName: String?) {
-        _pendingSelection.value = Selection.Value(familyName)
-    }
-
-    fun clearPending() {
-        _pendingSelection.value = Selection.Unset
-    }
-
-    /** Commits the pending selection, and succeeds at once when nothing is pending. */
-    suspend fun applyPending(): Result<Unit> {
-        val pending = _pendingSelection.value
-        if (pending !is Selection.Value) return Result.success(Unit)
-        return repository.setActive(pending.familyName).onSuccess {
-            _pendingSelection.value = Selection.Unset
-        }
-    }
-
-    suspend fun remove(familyName: String): Result<Unit> {
-        if ((_pendingSelection.value as? Selection.Value)?.familyName == familyName) {
-            _pendingSelection.value = Selection.Unset
-        }
-        return repository.remove(familyName)
-    }
+    suspend fun remove(familyName: String): Result<Unit> = repository.remove(familyName)
 
     suspend fun installFromUri(uri: Uri): Result<String> = repository.installFromUri(uri)
 
@@ -70,10 +42,4 @@ class FontInteractor @Inject constructor(private val repository: FontRepository)
         repository.installFromUris(uris)
 
     suspend fun installFromZip(uri: Uri): Result<List<String>> = repository.installFromZip(uri)
-
-    sealed class Selection {
-        object Unset : Selection()
-
-        data class Value(val familyName: String?) : Selection()
-    }
 }

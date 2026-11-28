@@ -23,19 +23,40 @@ import com.android.customization.picker.font.shared.model.FontOrigin
 import com.android.customization.picker.font.shared.model.InstalledFontFamily
 import com.android.themepicker.R
 import com.android.wallpaper.picker.common.text.ui.viewmodel.Text
+import custom.graphics.fonts.FontSelection
+import custom.graphics.fonts.FontUseCase
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/** The state of the read of the fonts, the use cases and the saved selection. */
+sealed interface FontReadState {
+    /** A read runs, and the read before it, if any, succeeded. */
+    data object Reading : FontReadState
+
+    /** The last read failed; [isReadingAgain] while the next read runs. */
+    data class Failed(val isReadingAgain: Boolean) : FontReadState
+
+    /** The last read succeeded. */
+    data object Read : FontReadState
+}
 
 class FontPickerViewModel
 @AssistedInject
@@ -45,82 +66,120 @@ constructor(
     @Assisted private val viewModelScope: CoroutineScope,
 ) {
 
-    private val activeFamily = interactor.activeFamily
-
-    /** Non-null = user has picked something, awaiting Apply. Null = mirror current active. */
-    private val overridingFamily = MutableStateFlow<Selection?>(null)
-
     /** Emits when a font change was successfully applied and the system should be restarted. */
     val restartRequired = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    /** The family that should be previewed (user pick if pending, otherwise current active). */
-    val previewingFamily: Flow<String?> =
-        combine(overridingFamily, activeFamily) { overriding, active ->
-                when (overriding) {
-                    null -> active
-                    Selection.Stock -> null
-                    is Selection.Family -> overriding.name
-                }
-            }
-            .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
+    /** Emits when saving the previewed selection failed. */
+    val applyFailed = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
 
-    // The default font first, then the installed families by name
-    private val fonts: Flow<List<FontViewModel>> =
-        combine(interactor.families, interactor.defaultFamily) { families, default ->
+    private val _readState = MutableStateFlow<FontReadState>(FontReadState.Reading)
+    val readState: StateFlow<FontReadState> = _readState.asStateFlow()
+
+    private var read: Job? = null
+
+    /** The use cases the system lists, once read. */
+    private val useCases = interactor.useCases.filterNotNull()
+
+    private val pendingSelection = MutableStateFlow<FontSelection?>(null)
+
+    val useCaseEditor = FontUseCaseEditorViewModel(onKeep = { pendingSelection.value = it })
+
+    /**
+     * The selection being previewed: the one of the Font per use case page once a row changed
+     * there, else the pick awaiting Apply, else the saved one; `null` until the saved one is read.
+     */
+    val previewedSelection: StateFlow<FontSelection?> =
+        combine(useCaseEditor.draft, pendingSelection, interactor.selection) { draft, pending, saved
+                ->
+                draft?.editedSelection ?: pending ?: saved
+            }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The installed families by name, once read. */
+    val installedFonts: Flow<List<FontViewModel>> =
+        interactor.families
+            .filterNotNull()
+            .map { families ->
                 // The framework lists the families in an unspecified order.
-                val sortedFamilies =
-                    families.sortedWith(
+                families
+                    .sortedWith(
                         compareBy(String.CASE_INSENSITIVE_ORDER, InstalledFontFamily::displayName)
                             .thenBy(InstalledFontFamily::name)
                     )
-                listOf(describeDefaultFont(default)) + sortedFamilies.map(::describeFont)
+                    .map(::describeFont)
             }
             .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
 
-    /** The font being previewed. */
-    val previewingFont: Flow<FontViewModel?> =
-        combine(previewingFamily, fonts) { family, fonts ->
-                fonts.firstOrNull { it.family == family }
-            }
+    /**
+     * The previewed choice, as the Font sheet header and the Font entry of the Style page name it.
+     */
+    val previewedChoice: Flow<FontChoiceViewModel> =
+        combine(previewedSelection.filterNotNull(), useCases, installedFonts, ::describeChoice)
             .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
 
-    /** The fonts of the Font sheet in sections, leaving out empty ones. */
+    /** The fonts of the Font sheet in sections, the default font first, leaving out empty ones. */
     val sections: Flow<List<FontSectionViewModel>> =
-        fonts
-            .map { allFonts ->
-                allFonts
-                    .groupBy { it.origin }
-                    .toSortedMap(compareBy { it.sectionRank })
-                    .map { (origin, sectionFonts) ->
-                        FontSectionViewModel(origin = origin, fonts = sectionFonts)
-                    }
+        combine(installedFonts, useCases) { fonts, useCases ->
+                sectionsOf(
+                    defaultTypefaceFamily = FontSelection.EMPTY.sampleTypefaceFamily(useCases),
+                    fonts = fonts,
+                )
             }
             .shareIn(viewModelScope, SharingStarted.Lazily, replay = 1)
 
-    val onApply: Flow<(suspend () -> Unit)?> =
-        combine(overridingFamily, activeFamily) { overriding, active ->
-            val target = when (overriding) {
-                null -> return@combine null
-                Selection.Stock -> null
-                is Selection.Family -> overriding.name
-            }
-            if (target == active) {
-                null
-            } else {
-                {
-                    interactor.setPending(target)
-                    val applied = interactor.applyPending()
-                    overridingFamily.value = null
-                    if (applied.isSuccess) {
-                        restartRequired.tryEmit(Unit)
-                    }
-                }
-            }
+    /** Opens the Font per use case page on the previewed selection, `null` until it is read. */
+    val onEditPerUseCase: Flow<(() -> Unit)?> =
+        combine(previewedSelection, useCases) { previewed, useCases ->
+            previewed?.let { { useCaseEditor.start(it, useCases) } }
         }
 
-    suspend fun refresh() = interactor.refresh()
+    /** Saves the pick awaiting Apply; the action returns whether it saved. */
+    val onApply: Flow<(suspend () -> Boolean)?> =
+        combine(previewedSelection, interactor.selection) { previewed, saved ->
+            previewed?.takeIf { saved != null && it != saved }?.let { { apply(it) } }
+        }
 
-    suspend fun remove(familyName: String): Result<Unit> = interactor.remove(familyName)
+    /**
+     * Saves [selection]. Once saved, the page closes and the restart dialog shows. A failure shows
+     * the toast and keeps the pick and the open page, so Apply can run again.
+     */
+    private suspend fun apply(selection: FontSelection): Boolean =
+        interactor
+            .setSelection(selection)
+            .onSuccess {
+                useCaseEditor.close()
+                pendingSelection.value = null
+                restartRequired.tryEmit(Unit)
+            }
+            .onFailure { applyFailed.tryEmit(Unit) }
+            .isSuccess
+
+    /** Reads the fonts, the use cases and the saved selection again, unless a read runs. */
+    fun refresh() {
+        if (read?.isActive == true) return
+        read =
+            viewModelScope.launch {
+                _readState.update { last ->
+                    if (last is FontReadState.Failed) last.copy(isReadingAgain = true)
+                    else FontReadState.Reading
+                }
+                _readState.value =
+                    interactor
+                        .refresh()
+                        .fold(
+                            onSuccess = { FontReadState.Read },
+                            onFailure = { FontReadState.Failed(isReadingAgain = false) },
+                        )
+            }
+    }
+
+    /** Removes [familyName], and only that font from the pick awaiting Apply. */
+    suspend fun remove(familyName: String): Result<Unit> =
+        interactor.remove(familyName).onSuccess {
+            pendingSelection.update { pending ->
+                pending?.withoutFamilies { family -> family == familyName }
+            }
+        }
 
     suspend fun installFromUri(uri: Uri): Result<String> = interactor.installFromUri(uri)
 
@@ -147,44 +206,61 @@ constructor(
     }
 
     fun resetPreview() {
-        overridingFamily.value = null
-        interactor.clearPending()
+        useCaseEditor.close()
+        pendingSelection.value = null
     }
 
-    /** Previews [family] until Apply, or the default font when [family] is `null`. */
-    fun previewFont(family: String?) {
-        overridingFamily.value = family?.let { Selection.Family(it) } ?: Selection.Stock
-        interactor.setPending(family)
+    fun previewFont(font: FontViewModel) {
+        pendingSelection.value = font.allTextSelection
     }
 
-    private fun describeDefaultFont(defaultFamily: String?) =
-        FontViewModel(
-            family = null,
-            typefaceFamily = defaultFamily ?: STOCK_TYPEFACE_FAMILY,
-            name = Text.Resource(R.string.font_picker_stock_option),
-            origin = FontOrigin.INCLUDED,
+    /**
+     * The name, details and sample of [selection]: a single font as itself, the empty selection as
+     * Default and a font per use case under one name, both with the fonts other than the stock one
+     * they draw text in, or the origin of the stock font where there are none.
+     */
+    private fun describeChoice(
+        selection: FontSelection,
+        useCases: List<FontUseCase>,
+        fonts: List<FontViewModel>,
+    ): FontChoiceViewModel {
+        selection.allTextFamily?.let { family ->
+            val font = fonts.firstOrNull { it.pick == PickedFont.Family(family) }
+            return FontChoiceViewModel(
+                name = font?.name,
+                details = font?.origin?.let(FontChoiceDetails::Origin),
+                typefaceFamily = TypefaceFamily.Named(family),
+            )
+        }
+        val names =
+            useCases
+                .mapNotNull { selection.familyFor(it.kind, useCases) }
+                .distinct()
+                .mapNotNull { fonts.nameOf(PickedFont.Family(it)) }
+        return FontChoiceViewModel(
+            name =
+                Text.Resource(
+                    if (selection.isEmpty) R.string.font_picker_stock_option
+                    else R.string.font_per_use_case_name
+                ),
+            details =
+                names.takeIf { it.isNotEmpty() }?.let(FontChoiceDetails::FontNames)
+                    ?: FontChoiceDetails.Origin(FontOrigin.INCLUDED),
+            typefaceFamily = selection.sampleTypefaceFamily(useCases),
         )
+    }
 
     private fun describeFont(family: InstalledFontFamily) =
         FontViewModel(
-            family = family.name,
-            typefaceFamily = family.name,
+            pick = PickedFont.Family(family.name),
+            typefaceFamily = TypefaceFamily.Named(family.name),
             name = Text.Loaded(family.displayName),
             origin = family.origin,
         )
-
-    private sealed class Selection {
-        object Stock : Selection()
-        data class Family(val name: String) : Selection()
-    }
 
     @ViewModelScoped
     @AssistedFactory
     interface Factory {
         fun create(viewModelScope: CoroutineScope): FontPickerViewModel
-    }
-
-    companion object {
-        private const val STOCK_TYPEFACE_FAMILY = "sans-serif"
     }
 }

@@ -25,6 +25,10 @@ import android.util.Log
 import com.android.customization.picker.font.shared.model.FontOrigin
 import com.android.customization.picker.font.shared.model.InstalledFontFamily
 import com.android.wallpaper.picker.di.modules.BackgroundDispatcher
+import custom.graphics.fonts.FontSelection
+import custom.graphics.fonts.FontSelectionManager
+import custom.graphics.fonts.FontSelectionSaveResult
+import custom.graphics.fonts.FontUseCase
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.ByteArrayInputStream
 import java.io.FileOutputStream
@@ -41,14 +45,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 
 /**
- * Single source of truth for the user's installed custom font families and the family that is
- * currently applied to the system.
+ * Single source of truth for the user's installed custom font families, the use cases the system
+ * sets fonts for and the fonts the user saved for them.
  *
  * The framework does not expose a reactive channel for overlay state, so mutations flow through
- * this class and update [installedFamilies] / [activeFamily] in-place.
+ * this class and update [installedFamilies] / [selection] in-place.
  */
 @Singleton
 class FontRepository
@@ -60,28 +65,28 @@ constructor(
 
     private val fontManager: FontManager? = context.getSystemService(FontManager::class.java)
 
-    private val _installedFamilies = MutableStateFlow<List<String>>(emptyList())
-    val installedFamilies: StateFlow<List<String>> = _installedFamilies.asStateFlow()
+    private val fontSelectionManager: FontSelectionManager? = FontSelectionManager.find()
 
-    private val _activeFamily = MutableStateFlow<String?>(null)
-    /** The family name currently applied via the fabricated overlay, or `null` for stock. */
-    val activeFamily: StateFlow<String?> = _activeFamily.asStateFlow()
+    private val _installedFamilies = MutableStateFlow<List<String>?>(null)
+    /** The names of the installed families, `null` until read. */
+    val installedFamilies: StateFlow<List<String>?> = _installedFamilies.asStateFlow()
 
-    private val _defaultFamily = MutableStateFlow<String?>(null)
-    /**
-     * The font family provided by the default font package, or the body font family when the
-     * device does not set a default font package. `null` if unknown.
-     */
-    val defaultFamily: StateFlow<String?> = _defaultFamily.asStateFlow()
+    private val _useCases = MutableStateFlow<List<FontUseCase>?>(null)
+    /** The use cases the system sets fonts for, in the order it shows them; `null` until read. */
+    val useCases: StateFlow<List<FontUseCase>?> = _useCases.asStateFlow()
+
+    private val _selection = MutableStateFlow<FontSelection?>(null)
+    /** The saved fonts: one for all text, one per use case, or none; `null` until read. */
+    val selection: StateFlow<FontSelection?> = _selection.asStateFlow()
 
     // Maps the name of each font family provided by a font package preinstalled on the system
     // image to the label of that package. The framework returns only font packages.
     private val displayNames = MutableStateFlow<Map<String, String>>(emptyMap())
 
-    /** The installed families, each with its display name and origin. */
-    val families: Flow<List<InstalledFontFamily>> =
+    /** The installed families, each with its display name and origin, `null` until read. */
+    val families: Flow<List<InstalledFontFamily>?> =
         combine(installedFamilies, displayNames) { families, names ->
-            families.map { family ->
+            families?.map { family ->
                 val shippedName = names[family]
                 InstalledFontFamily(
                     name = family,
@@ -93,38 +98,48 @@ constructor(
             }
         }
 
-    suspend fun refresh() =
+    /**
+     * Reads the installed fonts, the use cases and the saved selection. A read that fails keeps the
+     * value read before and is logged; the result is the first failure.
+     */
+    suspend fun refresh(): Result<Unit> =
         withContext(bgDispatcher) {
-            val manager = fontManager ?: return@withContext
-            val families = runCatching { manager.customFontFamilyNames }.getOrDefault(emptyList())
-            _installedFamilies.value = families
-
-            displayNames.value =
-                runCatching { manager.customFontFamilyDisplayNames }.getOrDefault(emptyMap())
-
-            val active = runCatching { manager.activeCustomFontFamily }.getOrNull()
-            _activeFamily.value = active?.takeIf { families.contains(it) }
-
-            val default = runCatching { manager.defaultFontFamily }.getOrNull()
-            _defaultFamily.value = default?.takeIf { it.isNotEmpty() }
+            listOf(
+                    withFontManager { manager ->
+                        read(_installedFamilies) { manager.customFontFamilyNames }
+                    },
+                    withFontManager { manager ->
+                        read(displayNames) { manager.customFontFamilyDisplayNames }
+                    },
+                    withFontSelectionManager { manager ->
+                        read(_useCases) { manager.getFontUseCases() }
+                    },
+                    readSelection(),
+                )
+                .firstOrNull { it.isFailure } ?: Result.success(Unit)
         }
 
-    suspend fun setActive(familyName: String?): Result<Unit> =
+    suspend fun setSelection(selection: FontSelection): Result<Unit> =
         withContext(bgDispatcher) {
-            withFontManager { it.setActiveCustomFontFamily(familyName).toResult() }
-                .onSuccess { _activeFamily.value = familyName }
+            withFontSelectionManager { manager ->
+                runCatching { manager.setFontSelection(selection).requireSaved() }
+                    .onSuccess { _selection.value = selection }
+                    .onFailure { e -> Log.e(TAG, "setSelection: failed", e) }
+            }
         }
 
+    /** Removes [familyName]; the saved selection is read again, since the system drops it there. */
     suspend fun remove(familyName: String): Result<Unit> =
         withContext(bgDispatcher) {
-            withFontManager { it.removeCustomFontFamily(familyName).toResult() }
-                .onSuccess {
-                    _installedFamilies.value =
-                        _installedFamilies.value.filterNot { family -> family == familyName }
-                    if (_activeFamily.value == familyName) {
-                        _activeFamily.value = null
+            withFontManager { manager ->
+                runCatching { manager.removeCustomFontFamily(familyName).requireSuccess() }
+                    .onSuccess {
+                        _installedFamilies.update { families ->
+                            families?.filterNot { it == familyName }
+                        }
+                        readSelection()
                     }
-                }
+            }
         }
 
     /**
@@ -172,13 +187,32 @@ constructor(
             }
         }
 
+    /** A failed read leaves [state] as it was. */
+    private inline fun <T> read(state: MutableStateFlow<T>, readValue: () -> T): Result<Unit> =
+        runCatching(readValue)
+            .map { value -> state.value = value }
+            .onFailure { e -> Log.e(TAG, "Reading the fonts failed", e) }
+
+    private fun readSelection(): Result<Unit> = withFontSelectionManager { manager ->
+        read(_selection) { manager.getFontSelection() }
+    }
+
     private inline fun <T> withFontManager(block: (FontManager) -> Result<T>): Result<T> =
         fontManager?.let(block) ?: Result.failure(IllegalStateException("FontManager unavailable"))
 
-    /** Turns a [FontManager] result code into success, or into the failure that carries it. */
-    private fun Int.toResult(): Result<Unit> =
-        if (this == FontManager.RESULT_SUCCESS) Result.success(Unit)
-        else Result.failure(ServiceSpecificException(this))
+    private inline fun <T> withFontSelectionManager(
+        block: (FontSelectionManager) -> Result<T>
+    ): Result<T> =
+        fontSelectionManager?.let(block)
+            ?: Result.failure(IllegalStateException("FontSelectionManager unavailable"))
+
+    private fun Int.requireSuccess() {
+        if (this != FontManager.RESULT_SUCCESS) throw ServiceSpecificException(this)
+    }
+
+    private fun FontSelectionSaveResult.requireSaved() {
+        check(this == FontSelectionSaveResult.SAVED) { "The font selection was not saved: $this" }
+    }
 
     private fun openFontStream(uri: Uri): InputStream =
         context.contentResolver.openInputStream(uri)
@@ -224,29 +258,31 @@ constructor(
         val pipes = streams.map { ParcelFileDescriptor.createReliablePipe() }
         val readSides = pipes.map { it[0] }
 
-        val writers = pipes.mapIndexed { index, pipe ->
-            val writeSide = pipe[1]
-            async(bgDispatcher) {
-                try {
-                    FileOutputStream(writeSide.fileDescriptor).use { out ->
-                        streams[index]().use { it.copyTo(out) }
+        val writers =
+            pipes.mapIndexed { index, pipe ->
+                val writeSide = pipe[1]
+                async(bgDispatcher) {
+                    try {
+                        FileOutputStream(writeSide.fileDescriptor).use { out ->
+                            streams[index]().use { it.copyTo(out) }
+                        }
+                        writeSide.close()
+                    } catch (t: Throwable) {
+                        runCatching { writeSide.closeWithError(t.message ?: "font copy failed") }
+                        throw t
                     }
-                    writeSide.close()
-                } catch (t: Throwable) {
-                    runCatching { writeSide.closeWithError(t.message ?: "font copy failed") }
-                    throw t
                 }
             }
-        }
 
         try {
-            val families = try {
-                manager.installCustomFontFamilyFromFiles(readSides)
-            } finally {
-                readSides.forEach { runCatching { it.close() } }
-            }
+            val families =
+                try {
+                    manager.installCustomFontFamilyFromFiles(readSides)
+                } finally {
+                    readSides.forEach { runCatching { it.close() } }
+                }
             writers.forEach { it.await() }
-            _installedFamilies.value = (_installedFamilies.value + families).distinct()
+            _installedFamilies.update { known -> known?.plus(families)?.distinct() }
             Log.d(TAG, "installStreams: success, families=$families")
             families
         } catch (t: Throwable) {

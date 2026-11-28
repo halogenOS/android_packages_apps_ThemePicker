@@ -811,7 +811,36 @@
     <!-- Font sheet: title of the section of fonts that come with the system, and the origin shown under the name of such a font. [CHAR LIMIT=30] -->
     <string name="font_origin_included">Included</string>
     <!-- Font sheet and Font entry: sample text drawn in each font. -->
-    <string name="font_sample" translatable="false">Aa</string>    <!-- Lock screen page of Wallpaper & style, shown only on devices with a fingerprint sensor under the screen: title of the row that sets where the lock screen shows its status text, such as charging state or unlock hints. Two buttons beside it place the text above or below the fingerprint sensor. [CHAR LIMIT=32] -->
+    <string name="font_sample" translatable="false">Aa</string>
+    <!-- Use case page of the Font sheet: title of the page, which gives each kind of text a font. [CHAR LIMIT=48] -->
+    <string name="font_per_use_case_title">Choose a font for each kind of text</string>
+    <!-- Font sheet header: description of the pencil that opens the use case page (used mainly for accessibility). [CHAR LIMIT=60] -->
+    <string name="font_per_use_case_open">Choose a font for each kind</string>
+    <!-- Font sheet and Font entry: name of the choice that sets fonts per use case, shown in place of a font name. [CHAR LIMIT=24] -->
+    <string name="font_per_use_case_name">For each kind of text</string>
+    <!-- Font list of one use case: title above the preview, naming the use case whose font the tiles set. %1$s is the name of the use case. [CHAR LIMIT=55] -->
+    <string name="font_use_case_list_title">The kind of text called <xliff:g id="use_case" example="Body and other text">%1$s</xliff:g></string>
+    <!-- Use case page of the Font sheet: value of a row whose use case has no pick. %1$s is the name of the default font of that use case. [CHAR LIMIT=40] -->
+    <string name="font_use_case_default">Default · <xliff:g id="font" example="Adwaita Sans">%1$s</xliff:g></string>
+    <!-- Use case page of the Font sheet and font list of one use case: sample of a title in the preview. [CHAR LIMIT=24] -->
+    <string name="font_sample_title">Lazy golden afternoons</string>
+    <!-- Use case page of the Font sheet and font list of one use case: sample of body text in the preview. [CHAR LIMIT=60] -->
+    <string name="font_sample_body">Joyful birds perched above the quiet marsh at dusk.</string>
+    <!-- Font list of one use case: description of the button that undoes the font choice (used mainly for accessibility). [CHAR LIMIT=70] -->
+    <string name="font_use_case_undo">Dismiss font choice made after you tapped this kind</string>
+    <!-- Font list of one use case: description of the button that keeps the font choice (used mainly for accessibility). [CHAR LIMIT=70] -->
+    <string name="font_use_case_keep">Select this font</string>
+    <!-- Use case page of the Font sheet: description of the button that leaves the page without its changes (used mainly for accessibility). [CHAR LIMIT=60] -->
+    <string name="font_per_use_case_undo">Dismiss choices made after you opened fonts for each kind</string>
+    <!-- Use case page of the Font sheet: description of the button that keeps the fonts set on the page (used mainly for accessibility). [CHAR LIMIT=60] -->
+    <string name="font_per_use_case_keep">Select these fonts, each for its kind</string>
+    <!-- Font sheet: toast shown when Apply did not apply the fonts. [CHAR LIMIT=90] -->
+    <string name="font_picker_apply_failed">Couldn\'t apply the fonts. Try again.</string>
+    <!-- Top of the Font sheet in Wallpaper & style. Shown when the app could not load the installed fonts, their names, the kinds of text or the saved font choice. The Try again button beside this text loads them again. [CHAR LIMIT=40] -->
+    <string name="font_picker_load_failed">Couldn\'t load the fonts.</string>
+    <!-- Font sheet: separator between font names in the details under the name in the header. -->
+    <string name="font_name_separator" translatable="false">" · "</string>
+    <!-- Lock screen page of Wallpaper & style, shown only on devices with a fingerprint sensor under the screen: title of the row that sets where the lock screen shows its status text, such as charging state or unlock hints. Two buttons beside it place the text above or below the fingerprint sensor. [CHAR LIMIT=32] -->
     <string name="indication_position_title">Status text</string>
     <!-- Lock screen page of Wallpaper & style: button in the status text row that places the status text of the lock screen above the fingerprint sensor under the screen. [CHAR LIMIT=16] -->
     <string name="indication_position_above_udfps">Above sensor</string>

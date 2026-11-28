@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -39,6 +37,7 @@ import com.android.customization.picker.color.ui.viewmodel.SwatchKey
 import com.android.customization.picker.color.ui.viewmodel.label
 import com.android.customization.picker.common.ui.compose.LabeledOption
 import com.android.customization.picker.common.ui.compose.SectionedSheet
+import com.android.customization.picker.common.ui.compose.SectionedSheetEditButton
 import com.android.customization.picker.common.ui.compose.SectionedSheetFooter
 import com.android.customization.picker.common.ui.compose.SectionedSheetHeader
 import com.android.customization.picker.common.ui.compose.sectionTitle
@@ -153,7 +152,6 @@ private fun ColorsSheetHeader(
     isDarkMode: Boolean,
     onEdit: (SwatchEditAction) -> Unit,
 ) {
-    val colorScheme = MaterialTheme.colorScheme
     SectionedSheetHeader(
         name = swatch.name.asComposeString(),
         details = swatch.details?.let { colorDetailsText(it) },
@@ -167,21 +165,10 @@ private fun ColorsSheetHeader(
         action =
             swatch.editAction?.let { action ->
                 @Composable {
-                    IconButton(
+                    SectionedSheetEditButton(
                         onClick = { onEdit(action) },
-                        modifier = Modifier.size(36.dp),
-                        colors =
-                            IconButtonDefaults.iconButtonColors(
-                                containerColor = colorScheme.surfaceContainer,
-                                contentColor = colorScheme.onSurface,
-                            ),
-                    ) {
-                        Icon(
-                            painter = painterResource(com.android.wallpaper.R.drawable.ic_edit),
-                            contentDescription = stringResource(action.description),
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
+                        description = stringResource(action.description),
+                    )
                 }
             },
     )
