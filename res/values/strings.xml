@@ -811,5 +811,10 @@
     <!-- Font sheet: title of the section of fonts that come with the system, and the origin shown under the name of such a font. [CHAR LIMIT=30] -->
     <string name="font_origin_included">Included</string>
     <!-- Font sheet and Font entry: sample text drawn in each font. -->
-    <string name="font_sample" translatable="false">Aa</string>
+    <string name="font_sample" translatable="false">Aa</string>    <!-- Lock screen page of Wallpaper & style, shown only on devices with a fingerprint sensor under the screen: title of the row that sets where the lock screen shows its status text, such as charging state or unlock hints. Two buttons beside it place the text above or below the fingerprint sensor. [CHAR LIMIT=32] -->
+    <string name="indication_position_title">Status text</string>
+    <!-- Lock screen page of Wallpaper & style: button in the status text row that places the status text of the lock screen above the fingerprint sensor under the screen. [CHAR LIMIT=16] -->
+    <string name="indication_position_above_udfps">Above sensor</string>
+    <!-- Lock screen page of Wallpaper & style: button in the status text row that places the status text of the lock screen below the fingerprint sensor under the screen. [CHAR LIMIT=16] -->
+    <string name="indication_position_below_udfps">Below sensor</string>
 </resources>

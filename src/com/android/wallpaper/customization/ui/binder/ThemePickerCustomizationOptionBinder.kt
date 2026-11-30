@@ -50,6 +50,7 @@ import com.android.customization.picker.grid.ui.binder.GridFloatingSheetBinder
 import com.android.customization.picker.icon.ui.binder.AppIconFloatingSheetBinder
 import com.android.customization.picker.icon.ui.binder.ShapeIconViewBinder
 import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
+import com.android.customization.picker.indication.ui.binder.IndicationPositionBinder
 import com.android.customization.picker.mode.ui.binder.ThemeModeBinder
 import com.android.customization.picker.quickaffordance.ui.binder.ShortcutFloatingSheetBinder
 import com.android.customization.picker.quickaffordance.ui.compose.ShortcutsFloatingSheet
@@ -210,6 +211,20 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 optionShortcut.requireViewById(R.id.option_entry_description)
             optionShortcutIcon1 = optionShortcut.requireViewById(R.id.option_entry_icon_1)
             optionShortcutIcon2 = optionShortcut.requireViewById(R.id.option_entry_icon_2)
+        }
+
+        if (customizationOptionsData.isIndicationPositionAvailable) {
+            val optionIndicationPosition: View =
+                lockScreenCustomizationOptionEntries
+                    .first { it.first == ThemePickerLockCustomizationOption.INDICATION_POSITION }
+                    .second
+            IndicationPositionBinder.bind(
+                view = optionIndicationPosition,
+                viewModel = optionsViewModel.indicationPositionViewModel,
+                colorUpdateViewModel = colorUpdateViewModel,
+                shouldAnimateColor = isOnMainScreen,
+                lifecycleOwner = lifecycleOwner,
+            )
         }
 
         val optionLockScreenNotificationsSettings: View =

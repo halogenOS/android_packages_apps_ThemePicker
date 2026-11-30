@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SPDX-FileCopyrightText: The halogenOS Project
+  SPDX-License-Identifier: Apache-2.0
+  -->
+<com.android.settingslib.thememode.ui.TitleFirstControlsRow
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="@dimen/customization_option_entry_horizontal_padding"
+    android:paddingVertical="@dimen/customization_option_entry_vertical_padding">
+
+    <TextView
+        android:id="@+id/option_entry_title"
+        style="@style/CustomizationOptionEntryTitleTextStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="8dp"
+        android:layout_marginEnd="@dimen/customization_option_entry_text_margin_end"
+        android:text="@string/indication_position_title" />
+
+    <com.google.android.material.button.MaterialButtonToggleGroup
+        android:id="@+id/indication_position_buttons"
+        style="@style/Widget.Material3.MaterialButtonToggleGroup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:spacing="2dp"
+        android:theme="@style/Theme.Material3.DynamicColors.DayNight"
+        app:innerCornerSize="4dp"
+        app:selectionRequired="true"
+        app:shapeAppearance="?attr/shapeAppearanceCornerLarge"
+        app:singleSelection="true">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/indication_position_above_udfps"
+            style="@style/ThemeModeButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/indication_position_above_udfps" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/indication_position_below_udfps"
+            style="@style/ThemeModeButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/indication_position_below_udfps" />
+    </com.google.android.material.button.MaterialButtonToggleGroup>
+</com.android.settingslib.thememode.ui.TitleFirstControlsRow>

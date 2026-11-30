@@ -33,6 +33,7 @@ import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptio
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.PACK_THEME
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.SCREEN_SAVER
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerLockCustomizationOption.CLOCK
+import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerLockCustomizationOption.INDICATION_POSITION
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerLockCustomizationOption.LOCK_SCREEN_NOTIFICATIONS
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerLockCustomizationOption.MORE_LOCK_SCREEN_SETTINGS
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerLockCustomizationOption.SHORTCUTS
@@ -110,6 +111,16 @@ constructor(
                             SHORTCUTS to
                                 layoutInflater.inflate(
                                     R.layout.customization_option_entry_keyguard_quick_affordance,
+                                    optionContainer,
+                                    false,
+                                )
+                        )
+                    }
+                    if (customizationOptionsData.isIndicationPositionAvailable) {
+                        add(
+                            INDICATION_POSITION to
+                                layoutInflater.inflate(
+                                    R.layout.customization_option_entry_indication_position,
                                     optionContainer,
                                     false,
                                 )

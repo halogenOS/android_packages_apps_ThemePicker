@@ -34,6 +34,7 @@ constructor(private val defaultCustomizationOptionUtil: DefaultCustomizationOpti
     enum class ThemePickerLockCustomizationOption : CustomizationOption {
         CLOCK,
         SHORTCUTS,
+        INDICATION_POSITION,
         LOCK_SCREEN_NOTIFICATIONS,
         MORE_LOCK_SCREEN_SETTINGS,
     }

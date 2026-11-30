@@ -23,6 +23,7 @@ import com.android.customization.picker.clock.ui.viewmodel.ClockPickerViewModel
 import com.android.customization.picker.color.ui.viewmodel.ColorPickerViewModel
 import com.android.customization.picker.grid.ui.viewmodel.GridPickerViewModel
 import com.android.customization.picker.icon.ui.viewmodel.AppIconPickerViewModel
+import com.android.customization.picker.indication.ui.viewmodel.IndicationPositionViewModel
 import com.android.customization.picker.mode.ui.viewmodel.DarkModeViewModel
 import com.android.customization.picker.quickaffordance.ui.viewmodel.KeyguardQuickAffordancePickerViewModel2
 import com.android.customization.picker.settings.ui.viewmodel.ColorContrastSectionViewModel2
@@ -78,6 +79,7 @@ constructor(
     val colorContrastSectionViewModel: ColorContrastSectionViewModel2,
     val darkModeViewModel: DarkModeViewModel,
     val packThemeViewModel: PackThemeViewModel,
+    val indicationPositionViewModel: IndicationPositionViewModel,
     @Assisted private val viewModelScope: CoroutineScope,
     @Assisted("destination") initialDeepLinkDestination: String?,
     @Assisted("shortcutSlotId") initialDeepLinkShortcutSlotId: String?,
@@ -111,12 +113,18 @@ constructor(
                 gridPickerViewModel.isGridCustomizationAvailable,
                 appIconPickerViewModel.isIconStyleAvailable,
                 appIconPickerViewModel.isShapeOptionsAvailable,
-            ) { isGridCustomizationAvailable, isIconStyleAvailable, isShapeOptionsAvailable ->
+                indicationPositionViewModel.isAvailable,
+            ) {
+                isGridCustomizationAvailable,
+                isIconStyleAvailable,
+                isShapeOptionsAvailable,
+                isIndicationPositionAvailable ->
                 ThemePickerCustomizationOptionsData(
                     isGridCustomizationAvailable = isGridCustomizationAvailable,
                     isIconStyleAvailable = isIconStyleAvailable,
                     isShapeAvailable = isShapeOptionsAvailable,
                     isColorCustomizationAvailable = !ActivityUtils.isSUWMode(appContext),
+                    isIndicationPositionAvailable = isIndicationPositionAvailable,
                 )
             }
         } else {
@@ -124,12 +132,18 @@ constructor(
                 gridPickerViewModel.isGridCustomizationAvailable,
                 appIconPickerViewModel.isThemedIconAvailable,
                 appIconPickerViewModel.isShapeOptionsAvailable,
-            ) { isGridCustomizationAvailable, isThemedIconAvailable, isShapeOptionsAvailable ->
+                indicationPositionViewModel.isAvailable,
+            ) {
+                isGridCustomizationAvailable,
+                isThemedIconAvailable,
+                isShapeOptionsAvailable,
+                isIndicationPositionAvailable ->
                 ThemePickerCustomizationOptionsData(
                     isGridCustomizationAvailable = isGridCustomizationAvailable,
                     isIconStyleAvailable = isThemedIconAvailable,
                     isShapeAvailable = isShapeOptionsAvailable,
                     isColorCustomizationAvailable = !ActivityUtils.isSUWMode(appContext),
+                    isIndicationPositionAvailable = isIndicationPositionAvailable,
                 )
             }
         }
