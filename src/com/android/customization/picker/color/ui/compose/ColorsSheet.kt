@@ -235,6 +235,10 @@ private fun DarkThemeRow(darkModeViewModel: DarkModeViewModel, isDarkMode: Boole
             checked = isDarkMode,
             onCheckedChange = { toggleIsDarkMode() },
             enabled = isEnabled,
+            colors =
+                SwitchDefaults.colors(
+                    checkedIconColor = MaterialTheme.colorScheme.primary,
+                ),
             thumbContent =
                 if (isDarkMode) {
                     {
