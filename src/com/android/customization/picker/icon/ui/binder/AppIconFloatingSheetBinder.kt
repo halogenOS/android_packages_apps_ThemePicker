@@ -21,9 +21,14 @@ import android.content.res.ColorStateList
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
+import android.view.accessibility.AccessibilityEvent
 import android.widget.ImageView
+import android.widget.Switch
 import android.widget.TextView
 import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
@@ -32,8 +37,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.android.customization.picker.common.ui.view.SingleRowListItemSpacing
-import com.android.customization.picker.icon.shared.model.IconStyleModel
-import com.android.customization.picker.icon.ui.util.IconStyleViewUtil
+import com.android.customization.picker.icon.ui.viewmodel.AppIconPickerViewModel
 import com.android.customization.picker.icon.ui.viewmodel.AppIconPickerViewModel.Tab
 import com.android.customization.picker.icon.ui.viewmodel.ShapeIconViewModel
 import com.android.themepicker.R
@@ -41,7 +45,6 @@ import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.customization.ui.binder.FloatingSheetHeightAnimationBinder
 import com.android.wallpaper.customization.ui.binder.SwitchColorBinder
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.APP_ICONS
-import com.android.customization.picker.icon.ui.viewmodel.AppIconPickerViewModel
 import com.android.wallpaper.customization.ui.viewmodel.ThemePickerCustomizationOptionsViewModel
 import com.android.wallpaper.picker.customization.ui.binder.ColorUpdateBinder
 import com.android.wallpaper.picker.customization.ui.view.FloatingToolbar
@@ -51,9 +54,10 @@ import com.android.wallpaper.picker.option.ui.adapter.OptionItemAdapter2
 import com.google.android.material.materialswitch.MaterialSwitch
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
 
 object AppIconFloatingSheetBinder {
@@ -61,7 +65,6 @@ object AppIconFloatingSheetBinder {
     fun bind(
         view: View,
         optionsViewModel: ThemePickerCustomizationOptionsViewModel,
-        iconStyleViewUtil: IconStyleViewUtil,
         colorUpdateViewModel: ColorUpdateViewModel,
         lifecycleOwner: LifecycleOwner,
         backgroundDispatcher: CoroutineDispatcher,
@@ -126,22 +129,23 @@ object AppIconFloatingSheetBinder {
                 it.initOptionList(view.context, shapeOptionListAdapter)
             }
 
-        val styleOptionListAdapter =
-            createStyleOptionItemAdapter(
-                iconStyleViewUtil = iconStyleViewUtil,
-                colorUpdateViewModel = colorUpdateViewModel,
-                shouldAnimateColor = isFloatingSheetActive,
-                lifecycleOwner = lifecycleOwner,
-                backgroundDispatcher = backgroundDispatcher,
-            )
-        val styleOptionList =
-            view.requireViewById<RecyclerView>(R.id.icon_style_options).also {
-                it.initOptionList(view.context, styleOptionListAdapter)
-            }
-
-        val styleOption = styleContent.findViewById<View>(R.id.icon_style_option_placeholder)
-        val styleIcon = styleOption.findViewById<View>(R.id.option_icon)
-        val styleIconHeight: MutableStateFlow<Int?> = MutableStateFlow(null)
+        val themeHomeIconsRow = view.requireViewById<View>(R.id.theme_home_icons_row)
+        val themeHomeIconsTitle = view.requireViewById<TextView>(R.id.theme_home_icons_title)
+        val themeHomeIconsSwitch =
+            view.requireViewById<MaterialSwitch>(R.id.theme_home_icons_switch)
+        val themeDrawerIconsRow = view.requireViewById<View>(R.id.theme_drawer_icons_row)
+        val themeDrawerIconsTitle = view.requireViewById<TextView>(R.id.theme_drawer_icons_title)
+        val themeDrawerIconsSwitch =
+            view.requireViewById<MaterialSwitch>(R.id.theme_drawer_icons_switch)
+        ColorUpdateBinder.bind(
+            setColor = { color ->
+                themeHomeIconsTitle.setTextColor(color)
+                themeDrawerIconsTitle.setTextColor(color)
+            },
+            color = colorUpdateViewModel.colorOnSurface,
+            shouldAnimate = isFloatingSheetActive,
+            lifecycleOwner = lifecycleOwner,
+        )
 
         val themedIconEntry = view.requireViewById<ViewGroup>(R.id.themed_icon_toggle_entry)
         val themedIconTitle = view.requireViewById<TextView>(R.id.themed_icon_toggle_title)
@@ -168,7 +172,6 @@ object AppIconFloatingSheetBinder {
             styleContent.viewTreeObserver.addOnGlobalLayoutListener(
                 object : OnGlobalLayoutListener {
                     override fun onGlobalLayout() {
-                        styleIconHeight.value = styleIcon.height
                         if (
                             styleContent.height != 0 &&
                                 floatingSheetHeights.value.styleContentHeight != styleContent.height
@@ -239,27 +242,27 @@ object AppIconFloatingSheetBinder {
                 if (isExtendibleThemeManager) {
                     themedIconEntry.isVisible = false
 
-                    launch {
-                        viewModel.styleOptions.collect { options ->
-                            styleOptionListAdapter.setItems(options) {
-                                val indexToFocus =
-                                    options.indexOfFirst { it.isSelected.value }.coerceAtLeast(0)
-                                (styleOptionList.layoutManager as LinearLayoutManager)
-                                    .scrollToPosition(indexToFocus)
-                            }
-                        }
-                    }
+                    bindSwitchRow(
+                        row = themeHomeIconsRow,
+                        switch = themeHomeIconsSwitch,
+                        isCheckedFlow = viewModel.previewingIsThemedIconOnHomeEnabled,
+                        onCheckedChange = viewModel::setThemedIconOnHomeEnabled,
+                        colorUpdateViewModel = colorUpdateViewModel,
+                        shouldAnimateColor = isFloatingSheetActive,
+                        lifecycleOwner = lifecycleOwner,
+                        scope = this,
+                    )
 
-                    launch {
-                        combine(viewModel.styleOptions, styleIconHeight.filterNotNull(), ::Pair)
-                            .collect { (options, iconHeight) ->
-                                iconStyleViewUtil.bindListDivider(
-                                    options,
-                                    styleOptionList,
-                                    iconHeight,
-                                )
-                            }
-                    }
+                    bindSwitchRow(
+                        row = themeDrawerIconsRow,
+                        switch = themeDrawerIconsSwitch,
+                        isCheckedFlow = viewModel.previewingIsThemedIconInDrawerEnabled,
+                        onCheckedChange = viewModel::setThemedIconInDrawerEnabled,
+                        colorUpdateViewModel = colorUpdateViewModel,
+                        shouldAnimateColor = isFloatingSheetActive,
+                        lifecycleOwner = lifecycleOwner,
+                        scope = this,
+                    )
 
                     launch {
                         viewModel.tabs.collect {
@@ -435,29 +438,75 @@ object AppIconFloatingSheetBinder {
         }
     }
 
-    private fun createStyleOptionItemAdapter(
-        iconStyleViewUtil: IconStyleViewUtil,
+    private fun bindSwitchRow(
+        row: View,
+        switch: MaterialSwitch,
+        isCheckedFlow: Flow<Boolean>,
+        onCheckedChange: (Boolean) -> Unit,
         colorUpdateViewModel: ColorUpdateViewModel,
         shouldAnimateColor: () -> Boolean,
         lifecycleOwner: LifecycleOwner,
-        backgroundDispatcher: CoroutineDispatcher,
-    ): OptionItemAdapter2<IconStyleModel> {
-        return OptionItemAdapter2(
-            layoutResourceId = R.layout.icon_style_option2,
-            lifecycleOwner = lifecycleOwner,
-            backgroundDispatcher = backgroundDispatcher,
-            bindPayload = { view: View, iconStyleModel: IconStyleModel ->
-                return@OptionItemAdapter2 iconStyleViewUtil.bindIconOptionView(
-                    view,
-                    iconStyleModel,
-                    colorUpdateViewModel,
-                    shouldAnimateColor,
-                    lifecycleOwner,
-                )
+        scope: CoroutineScope,
+    ) {
+        var isUpdatingSwitch = false
+
+        ViewCompat.setAccessibilityDelegate(
+            row,
+            object : AccessibilityDelegateCompat() {
+                override fun onInitializeAccessibilityEvent(host: View, event: AccessibilityEvent) {
+                    super.onInitializeAccessibilityEvent(host, event)
+                    event.className = Switch::class.java.name
+                    event.isChecked = switch.isChecked
+                }
+
+                override fun onInitializeAccessibilityNodeInfo(
+                    host: View,
+                    info: AccessibilityNodeInfoCompat,
+                ) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = Switch::class.java.name
+                    info.isCheckable = true
+                    info.setChecked(
+                        if (switch.isChecked) {
+                            AccessibilityNodeInfoCompat.CHECKED_STATE_TRUE
+                        } else {
+                            AccessibilityNodeInfoCompat.CHECKED_STATE_FALSE
+                        }
+                    )
+                }
             },
-            colorUpdateViewModel = WeakReference(colorUpdateViewModel),
-            shouldAnimateColor = shouldAnimateColor,
         )
+
+        row.setOnClickListener { switch.toggle() }
+        switch.setOnCheckedChangeListener { _, isChecked ->
+            if (!isUpdatingSwitch) {
+                onCheckedChange(isChecked)
+            }
+        }
+
+        scope.launch {
+            var switchBinding: SwitchColorBinder.Binding? = null
+            try {
+                isCheckedFlow.collect { isChecked ->
+                    isUpdatingSwitch = true
+                    if (switch.isChecked != isChecked) {
+                        switch.isChecked = isChecked
+                    }
+                    isUpdatingSwitch = false
+                    switchBinding?.destroy()
+                    switchBinding =
+                        SwitchColorBinder.bind(
+                            switch = switch,
+                            isChecked = isChecked,
+                            colorUpdateViewModel = colorUpdateViewModel,
+                            shouldAnimateColor = shouldAnimateColor,
+                            lifecycleOwner = lifecycleOwner,
+                        )
+                }
+            } finally {
+                switchBinding?.destroy()
+            }
+        }
     }
 
     private fun createShapeOptionItemAdapter(

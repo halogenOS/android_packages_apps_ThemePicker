@@ -21,8 +21,7 @@ import android.util.Log
 import com.android.customization.model.grid.ShapeOptionModel
 import com.android.customization.module.logging.ThemesUserEventLogger
 import com.android.customization.picker.icon.domain.interactor.AppIconInteractor
-import com.android.customization.picker.icon.shared.model.IconStyle
-import com.android.customization.picker.icon.shared.model.IconStyleModel
+import com.android.customization.picker.icon.shared.model.ThemePickerIconStyle
 import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.common.icon.ui.viewmodel.Icon
@@ -47,7 +46,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
@@ -122,6 +121,24 @@ constructor(
             }
         }
 
+    private val overridingIsThemedIconOnHomeEnabled = MutableStateFlow<Boolean?>(null)
+    val isThemedIconOnHomeEnabled: Flow<Boolean> =
+        interactor.isThemedIconOnHomeEnabled.shareIn(
+            scope = viewModelScope,
+            started = SharingStarted.Lazily,
+            replay = 1,
+        )
+    val previewingIsThemedIconOnHomeEnabled: Flow<Boolean> =
+        combine(overridingIsThemedIconOnHomeEnabled, isThemedIconOnHomeEnabled) {
+            overriding,
+            current ->
+            overriding ?: current
+        }
+
+    fun setThemedIconOnHomeEnabled(enabled: Boolean) {
+        overridingIsThemedIconOnHomeEnabled.value = enabled
+    }
+
     private val overridingIsThemedIconInDrawerEnabled = MutableStateFlow<Boolean?>(null)
     val isThemedIconInDrawerEnabled: Flow<Boolean> =
         interactor.isThemedIconInDrawerEnabled.shareIn(
@@ -131,7 +148,9 @@ constructor(
         )
     val previewingIsThemedIconInDrawerEnabled: Flow<Boolean> =
         combine(overridingIsThemedIconInDrawerEnabled, isThemedIconInDrawerEnabled) {
-            overriding, current -> overriding ?: current
+            overriding,
+            current ->
+            overriding ?: current
         }
 
     fun setThemedIconInDrawerEnabled(enabled: Boolean) {
@@ -181,26 +200,12 @@ constructor(
     }
 
     //// Style
-    val selectedIconStyle = interactor.selectedIconStyle
-    private val overridingIconStyle: MutableStateFlow<IconStyle?> = MutableStateFlow(null)
-    val previewingIconStyle =
-        combine(selectedIconStyle, overridingIconStyle) { selected, overriding ->
-            overriding ?: selected
-        }
     private val iconStylesModels =
         interactor.iconStyleModels.shareIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(),
             replay = 1,
         )
-    val previewingIconStyleModel =
-        combine(previewingIconStyle, iconStylesModels) { previewingIconStyle, iconStylesModels ->
-            iconStylesModels.find { it.iconStyle == previewingIconStyle }
-        }
-    val styleOptions: Flow<List<OptionItemViewModel2<IconStyleModel>>> =
-        iconStylesModels.map {
-            List(size = it.size, init = { index -> toStyleOptionItemViewModel(it[index]) })
-        }
     val isIconStyleAvailable = iconStylesModels.map { it.size > 1 }
 
     //// App labels
@@ -228,12 +233,12 @@ constructor(
 
     private val _selectedTab = MutableStateFlow<Tab?>(null)
     val selectedTab =
-        combine(isIconStyleAvailable, isShapeOptionsAvailable, _selectedTab) {
-            isIconStyleAvailable,
+        combine(isThemedIconAvailable, isShapeOptionsAvailable, _selectedTab) {
+            isStyleAvailable,
             isShapeOptionsAvailable,
             selectedTab ->
             selectedTab
-                ?: if (isIconStyleAvailable) {
+                ?: if (isStyleAvailable) {
                     Tab.STYLE
                 } else if (isShapeOptionsAvailable) {
                     Tab.SHAPE
@@ -246,12 +251,12 @@ constructor(
         BaseFlags.get(applicationContext).isHideAppLabelEnabled()
 
     val tabs: Flow<List<FloatingToolbarTabViewModel>> =
-        combine(isIconStyleAvailable, isShapeOptionsAvailable, selectedTab) {
-            isIconStyleAvailable,
+        combine(isThemedIconAvailable, isShapeOptionsAvailable, selectedTab) {
+            isStyleAvailable,
             isShapeOptionsAvailable,
             selectedTab ->
             buildList {
-                if (isIconStyleAvailable) {
+                if (isStyleAvailable) {
                     val isSelected = (selectedTab == Tab.STYLE)
                     add(
                         FloatingToolbarTabViewModel(
@@ -353,28 +358,46 @@ constructor(
             )
         }
 
+    private val themedIconTargets =
+        combine(isThemedIconOnHomeEnabled, isThemedIconInDrawerEnabled, ::Pair)
+
     val iconStyleAndShapeSummary: Flow<AppIconPickerSummaryViewModel2> =
         combine(
             selectedShape,
-            selectedIconStyle,
+            themedIconTargets,
             iconStylesModels,
-            isIconStyleAvailable,
+            isThemedIconAvailable,
             isShapeOptionsAvailable,
         ) {
             selectedShape,
-            selectedIconStyle,
+            (isHomeThemed, isDrawerThemed),
             iconStylesModels,
-            isIconStyleAvailable,
+            isStyleAvailable,
             isShapeOptionsAvailable ->
             val selectedShapeString =
                 if (isShapeOptionsAvailable) selectedShape.text.asString(applicationContext) else ""
-            val selectedIconStyleModel = iconStylesModels.find { it.iconStyle == selectedIconStyle }
+            val effectiveIconStyle =
+                if (isHomeThemed || isDrawerThemed) {
+                    ThemePickerIconStyle.MONOCHROME
+                } else {
+                    ThemePickerIconStyle.DEFAULT
+                }
+            val selectedIconStyleModel =
+                iconStylesModels.find { it.iconStyle == effectiveIconStyle }
             val appIconThemeString =
-                if (isIconStyleAvailable)
-                    selectedIconStyleModel?.iconStyle?.nameResId?.let {
-                        applicationContext.getString(it)
-                    }
-                else null
+                if (isStyleAvailable) {
+                    val scopeResId =
+                        when {
+                            isHomeThemed && isDrawerThemed ->
+                                R.string.themed_icon_scope_home_and_drawer
+                            isHomeThemed -> R.string.themed_icon_scope_home
+                            isDrawerThemed -> R.string.themed_icon_scope_drawer
+                            else -> R.string.themed_icon_scope_off
+                        }
+                    applicationContext.getString(scopeResId)
+                } else {
+                    null
+                }
             AppIconPickerSummaryViewModel2(
                 description =
                     Text.Loaded(
@@ -455,77 +478,103 @@ constructor(
             }
         }
 
+    private data class PendingThemedIconUpdate(
+        val homeTarget: Boolean?,
+        val drawerTarget: Boolean?,
+        val finalThemedEnabled: Boolean,
+    ) {
+        val hasPendingChange: Boolean
+            get() = homeTarget != null || drawerTarget != null
+    }
+
+    private val pendingThemedIconUpdate =
+        combine(
+            overridingIsThemedIconOnHomeEnabled,
+            isThemedIconOnHomeEnabled,
+            overridingIsThemedIconInDrawerEnabled,
+            isThemedIconInDrawerEnabled,
+        ) { overridingHome, currentHome, overridingDrawer, currentDrawer ->
+            val homeTarget = overridingHome?.takeIf { it != currentHome }
+            val drawerTarget = overridingDrawer?.takeIf { it != currentDrawer }
+            val finalHome = homeTarget ?: currentHome
+            val finalDrawer = drawerTarget ?: currentDrawer
+            PendingThemedIconUpdate(
+                homeTarget = homeTarget,
+                drawerTarget = drawerTarget,
+                finalThemedEnabled = finalHome || finalDrawer,
+            )
+        }
+
     val iconStyleAndShapeOnApply: Flow<(suspend () -> Unit)?> =
         combine(
-            overridingShapeKey,
-            selectedShape,
-            overridingIconStyle,
-            selectedIconStyle,
-            overridingShouldShowAppLabels,
-            shouldShowAppLabels,
-        ) { args: Array<Any?> ->
-            val overridingShapeKey = args[0] as String?
-            val selectedShape = args[1] as OptionItemViewModel2<ShapeIconViewModel>
-            val overridingIconStyle = args[2] as IconStyle?
-            val currentIconStyle = args[3] as IconStyle
-            val overridingShouldShowAppLabels = args[4] as Boolean?
-            val shouldShowAppLabels = args[5] as Boolean
-
-            val shapeNeedsUpdate =
-                overridingShapeKey != null && overridingShapeKey != selectedShape.key.value
-            val styleNeedsUpdate =
-                overridingIconStyle != null && overridingIconStyle != currentIconStyle
-            val showAppLabelsNeedsUpdate =
-                overridingShouldShowAppLabels != null &&
-                    overridingShouldShowAppLabels != shouldShowAppLabels
-            if (shapeNeedsUpdate || styleNeedsUpdate || showAppLabelsNeedsUpdate) {
+            combine(overridingShapeKey, selectedShape) { overriding, selected ->
+                overriding?.takeIf { it != selected.key.value }
+            },
+            pendingThemedIconUpdate,
+            combine(overridingShouldShowAppLabels, shouldShowAppLabels) { overriding, current ->
+                overriding?.takeIf { it != current }
+            },
+        ) { pendingShape, pendingThemed, pendingShowAppLabels ->
+            if (
+                pendingShape != null ||
+                    pendingThemed.hasPendingChange ||
+                    pendingShowAppLabels != null
+            ) {
                 {
-                    if (shapeNeedsUpdate) {
-                        overridingShapeKey?.let {
-                            interactor.applyShape(it)
-                            logger.logShapeApplied(it)
-                        }
+                    if (pendingShape != null) {
+                        interactor.applyShape(pendingShape)
+                        logger.logShapeApplied(pendingShape)
                     }
-                    if (styleNeedsUpdate) {
-                        coroutineScope {
-                            val waitForUpdate = launch {
-                                try {
-                                    withTimeout(ICON_UPDATE_TIMEOUT) {
-                                        // Drop the first emitted icon style since it is the current
-                                        // selection. The next emitted icon style signals an update.
-                                        selectedIconStyle.drop(1).take(1).collect {
-                                            return@collect
-                                        }
-                                    }
-                                } catch (e: TimeoutCancellationException) {
-                                    Log.w(TAG, "Timed out waiting for icon update", e)
+                    if (pendingThemed.hasPendingChange) {
+                        val applyHome: suspend () -> Unit = {
+                            pendingThemed.homeTarget?.let { target ->
+                                awaitThemedIconUpdate(isThemedIconOnHomeEnabled, target) {
+                                    interactor.applyThemedIconOnHomeEnabled(target)
                                 }
                             }
-                            launch {
-                                val success =
-                                    overridingIconStyle?.let { interactor.applyIconStyle(it) }
-                                if (success == true) {
-                                    logger.logIconStyleApplied(overridingIconStyle.loggingId)
-                                } else {
-                                    Log.w(TAG, "Apply unsuccessful, no data was updated")
-                                    waitForUpdate.cancel()
+                        }
+                        val applyDrawer: suspend () -> Unit = {
+                            pendingThemed.drawerTarget?.let { target ->
+                                awaitThemedIconUpdate(isThemedIconInDrawerEnabled, target) {
+                                    interactor.applyThemedIconInDrawerEnabled(target)
                                 }
                             }
-                            try {
-                                waitForUpdate.join()
-                            } catch (_: CancellationException) {}
                         }
+                        if (pendingThemed.homeTarget == false && pendingThemed.drawerTarget == true) {
+                            applyDrawer()
+                            applyHome()
+                        } else {
+                            applyHome()
+                            applyDrawer()
+                        }
+                        logger.logThemedIconApplied(pendingThemed.finalThemedEnabled)
                     }
-                    if (showAppLabelsNeedsUpdate) {
-                        overridingShouldShowAppLabels?.let {
-                            interactor.applyShouldShowAppLabels(it)
-                        }
+                    if (pendingShowAppLabels != null) {
+                        interactor.applyShouldShowAppLabels(pendingShowAppLabels)
                     }
                 }
             } else {
                 null
             }
         }
+
+    private suspend fun awaitThemedIconUpdate(
+        stateFlow: Flow<Boolean>,
+        targetValue: Boolean,
+        apply: suspend () -> Unit,
+    ) = coroutineScope {
+        val waitForUpdate = launch {
+            try {
+                withTimeout(ICON_UPDATE_TIMEOUT) { stateFlow.first { it == targetValue } }
+            } catch (e: TimeoutCancellationException) {
+                Log.w(TAG, "Timed out waiting for icon update", e)
+            }
+        }
+        launch { apply() }
+        try {
+            waitForUpdate.join()
+        } catch (_: CancellationException) {}
+    }
 
     fun resetPreview() {
         overridingShapeKey.value = null
@@ -537,7 +586,8 @@ constructor(
 
     fun resetPreview2() {
         overridingShapeKey.value = null
-        overridingIconStyle.value = null
+        overridingIsThemedIconOnHomeEnabled.value = null
+        overridingIsThemedIconInDrawerEnabled.value = null
         overridingShouldShowAppLabels.value = null
         _selectedTab.value = Tab.STYLE
     }
@@ -567,41 +617,6 @@ constructor(
                         null
                     }
                 },
-        )
-    }
-
-    private fun toStyleOptionItemViewModel(
-        iconStyleModel: IconStyleModel
-    ): OptionItemViewModel2<IconStyleModel> {
-        val isSelected =
-            previewingIconStyle
-                .map { it == iconStyleModel.iconStyle }
-                .stateIn(
-                    scope = viewModelScope,
-                    started = SharingStarted.Lazily,
-                    initialValue = false,
-                )
-        val text = iconStyleModel.name
-        return OptionItemViewModel2(
-            key = MutableStateFlow(text.asString(applicationContext)),
-            payload = iconStyleModel,
-            text = text,
-            isSelected = isSelected,
-            onClicked =
-                if (iconStyleModel.isExternalLink || !iconStyleModel.isEnabled) {
-                    // A button is not selectable.
-                    flowOf(null)
-                } else {
-                    isSelected.map {
-                        if (!it) {
-                            { overridingIconStyle.value = iconStyleModel.iconStyle }
-                        } else {
-                            null
-                        }
-                    }
-                },
-            isEnabled = iconStyleModel.isEnabled,
-            skipOnClickBinding = iconStyleModel.isExternalLink,
         )
     }
 

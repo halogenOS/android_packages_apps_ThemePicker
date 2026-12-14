@@ -119,6 +119,47 @@ constructor(
                 initialValue = false,
             )
 
+    override val isThemedIconOnHomeActivated: Flow<Boolean> =
+        previewUtilsFlow
+            .flatMapLatest {
+                callbackFlow {
+                    var disposableHandle: DisposableHandle? = null
+                    if (it != null) {
+                        val contentObserver =
+                            object : ContentObserver(null) {
+                                override fun onChange(selfChange: Boolean) {
+                                    trySend(queryThemedIconOnHome(it))
+                                }
+                            }
+                        contentResolver.registerContentObserver(
+                            it.getUri(ICON_THEMED_ON_HOME),
+                            true,
+                            contentObserver,
+                        )
+                        contentResolver.registerContentObserver(
+                            it.getUri(ICON_THEMED),
+                            true,
+                            contentObserver,
+                        )
+                        contentResolver.registerContentObserver(
+                            it.getUri(SET_ICON_THEMED),
+                            true,
+                            contentObserver,
+                        )
+                        trySend(queryThemedIconOnHome(it))
+                        disposableHandle = DisposableHandle {
+                            contentResolver.unregisterContentObserver(contentObserver)
+                        }
+                    }
+                    awaitClose { disposableHandle?.dispose() }
+                }
+            }
+            .stateIn(
+                scope = backgroundScope,
+                started = SharingStarted.WhileSubscribed(),
+                initialValue = false,
+            )
+
     override val isThemedIconInDrawerActivated: Flow<Boolean> =
         previewUtilsFlow
             .flatMapLatest {
@@ -226,22 +267,6 @@ constructor(
         }
     }
 
-    override suspend fun setIconStyle(iconStyle: IconStyle): Boolean {
-        previewUtilsFlow.first()?.let {
-            val values = ContentValues()
-            values.put(COL_ICON_THEMED_VALUE, iconStyle == ThemePickerIconStyle.MONOCHROME)
-            val rowsUpdated =
-                contentResolver.update(
-                    it.getUri(ICON_THEMED),
-                    values,
-                    /* where= */ null,
-                    /* selectionArgs= */ null,
-                )
-            return rowsUpdated > 0
-        }
-        return false
-    }
-
     override suspend fun getIconStyleForLogging(): Int {
         if (BaseFlags.get(appContext).isExtendibleThemeManager()) {
             val iconStyle = withTimeoutOrNull(TIMEOUT) { selectedIconStyle.first() }
@@ -299,6 +324,28 @@ constructor(
         }
     }
 
+    override suspend fun setThemedIconOnHomeEnabled(enabled: Boolean) {
+        previewUtilsFlow.first()?.let {
+            val values = ContentValues()
+            values.put(COL_ICON_THEMED_VALUE, enabled)
+            val rowsUpdated =
+                contentResolver.update(
+                    it.getUri(ICON_THEMED_ON_HOME),
+                    values,
+                    null,
+                    null,
+                )
+            if (rowsUpdated == 0) {
+                contentResolver.update(
+                    it.getUri(ICON_THEMED),
+                    values,
+                    null,
+                    null,
+                )
+            }
+        }
+    }
+
     override suspend fun setThemedIconInDrawerEnabled(enabled: Boolean) {
         previewUtilsFlow.first()?.let {
             val values = ContentValues()
@@ -312,17 +359,25 @@ constructor(
         }
     }
 
-    private fun queryBoolean(uri: Uri): Boolean {
+    private fun queryThemedIconOnHome(previewUtils: PreviewUtils): Boolean {
+        return queryBooleanOrNull(previewUtils.getUri(ICON_THEMED_ON_HOME))
+            ?: getThemedIconEnabled(previewUtils.getUri(ICON_THEMED))
+    }
+
+    private fun queryBoolean(uri: Uri): Boolean = queryBooleanOrNull(uri) ?: false
+
+    private fun queryBooleanOrNull(uri: Uri): Boolean? {
         contentResolver.query(uri, null, null, null, null)?.use { cursor ->
             if (cursor.moveToNext()) {
                 return cursor.getInt(cursor.getColumnIndex(COL_ICON_THEMED_VALUE)) == ENABLED
             }
         }
-        return false
+        return null
     }
 
     companion object {
         const val ICON_THEMED = "icon_themed"
+        const val ICON_THEMED_ON_HOME = "icon_themed_on_home"
         const val ICON_THEMED_IN_DRAWER = "icon_themed_in_drawer"
         const val SET_ICON_THEMED = "set_icon_themed"
         const val COL_ICON_THEMED_VALUE = "boolean_value"

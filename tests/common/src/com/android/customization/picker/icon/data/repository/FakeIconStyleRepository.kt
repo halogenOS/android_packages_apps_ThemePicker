@@ -47,13 +47,15 @@ constructor(@ApplicationContext private val context: Context) : IconStyleReposit
     private val _isThemedIconActivated = MutableStateFlow(false)
     override val isThemedIconActivated = _isThemedIconActivated.asStateFlow()
 
+    private val _isThemedIconOnHomeActivated = MutableStateFlow(false)
+    override val isThemedIconOnHomeActivated = _isThemedIconOnHomeActivated.asStateFlow()
+
     private val _isThemedIconInDrawerActivated = MutableStateFlow(false)
     override val isThemedIconInDrawerActivated = _isThemedIconInDrawerActivated.asStateFlow()
 
     private val _selectedIconStyle = MutableStateFlow<IconStyle>(ThemePickerIconStyle.DEFAULT)
     override val selectedIconStyle = _selectedIconStyle.asStateFlow()
 
-    var shouldApplySuccessfully = true
     var shouldUpdateSuccessfully = true
 
     override val iconStyleModels: Flow<List<IconStyleModel>> =
@@ -67,13 +69,6 @@ constructor(@ApplicationContext private val context: Context) : IconStyleReposit
 
     private fun IconStyle.toIconStyleModel(): IconStyleModel {
         return IconStyleModel(iconStyle = this, name = Text.Resource(nameResId))
-    }
-
-    override suspend fun setIconStyle(iconStyle: IconStyle): Boolean {
-        if (shouldApplySuccessfully && shouldUpdateSuccessfully) {
-            _selectedIconStyle.value = iconStyle
-        }
-        return shouldApplySuccessfully
     }
 
     override suspend fun getIconStyleForLogging(): Int {
@@ -90,8 +85,16 @@ constructor(@ApplicationContext private val context: Context) : IconStyleReposit
         _isThemedIconActivated.value = enabled
     }
 
+    override suspend fun setThemedIconOnHomeEnabled(enabled: Boolean) {
+        if (shouldUpdateSuccessfully) {
+            _isThemedIconOnHomeActivated.value = enabled
+        }
+    }
+
     override suspend fun setThemedIconInDrawerEnabled(enabled: Boolean) {
-        _isThemedIconInDrawerActivated.value = enabled
+        if (shouldUpdateSuccessfully) {
+            _isThemedIconInDrawerActivated.value = enabled
+        }
     }
 
     fun setIsCustomizationAvailable(isAvailable: Boolean) {

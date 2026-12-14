@@ -19,7 +19,6 @@ package com.android.customization.picker.icon.domain.interactor
 import com.android.customization.model.grid.ShapeOptionModel
 import com.android.customization.picker.grid.data.repository.ShapeRepository
 import com.android.customization.picker.icon.data.repository.IconStyleRepository
-import com.android.customization.picker.icon.shared.model.IconStyle
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -47,24 +46,24 @@ constructor(
 
     val isThemedIconEnabled: Flow<Boolean> = iconStyleRepository.isThemedIconActivated
 
+    val isThemedIconOnHomeEnabled: Flow<Boolean> = iconStyleRepository.isThemedIconOnHomeActivated
+
     val isThemedIconInDrawerEnabled: Flow<Boolean> = iconStyleRepository.isThemedIconInDrawerActivated
 
     val iconStyleModels = iconStyleRepository.iconStyleModels
-
-    val selectedIconStyle = iconStyleRepository.selectedIconStyle
 
     val shouldShowAppLabels: Flow<Boolean> = iconStyleRepository.shouldShowAppLabels
 
     suspend fun applyThemedIconEnabled(enabled: Boolean) =
         iconStyleRepository.setThemedIconEnabled(enabled)
 
+    suspend fun applyThemedIconOnHomeEnabled(enabled: Boolean) =
+        iconStyleRepository.setThemedIconOnHomeEnabled(enabled)
+
     suspend fun applyThemedIconInDrawerEnabled(enabled: Boolean) =
         iconStyleRepository.setThemedIconInDrawerEnabled(enabled)
 
     suspend fun applyShape(shapeKey: String) = shapeRepository.applyShape(shapeKey)
-
-    suspend fun applyIconStyle(iconStyle: IconStyle): Boolean =
-        iconStyleRepository.setIconStyle(iconStyle)
 
     suspend fun applyShouldShowAppLabels(shouldShowAppLabels: Boolean) =
         iconStyleRepository.setShouldShowAppLabels(shouldShowAppLabels)

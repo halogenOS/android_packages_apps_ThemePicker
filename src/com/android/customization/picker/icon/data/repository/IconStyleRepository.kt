@@ -29,23 +29,19 @@ interface IconStyleRepository {
 
     val isThemedIconActivated: Flow<Boolean>
 
+    val isThemedIconOnHomeActivated: Flow<Boolean>
+
     val isThemedIconInDrawerActivated: Flow<Boolean>
 
     suspend fun setThemedIconEnabled(enabled: Boolean)
+
+    suspend fun setThemedIconOnHomeEnabled(enabled: Boolean)
 
     suspend fun setThemedIconInDrawerEnabled(enabled: Boolean)
 
     val iconStyleModels: Flow<List<IconStyleModel>>
 
     val selectedIconStyle: Flow<IconStyle>
-
-    /**
-     * Sets the selected icon style.
-     *
-     * @param iconStyle The icon style to set.
-     * @return True if the icon style was set successfully and data was updated, false otherwise.
-     */
-    suspend fun setIconStyle(iconStyle: IconStyle): Boolean
 
     suspend fun getIconStyleForLogging(): Int
 

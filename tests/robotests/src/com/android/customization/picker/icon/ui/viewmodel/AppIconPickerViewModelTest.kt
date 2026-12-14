@@ -20,8 +20,6 @@ import android.content.Context
 import android.platform.test.annotations.DisableFlags
 import android.platform.test.annotations.EnableFlags
 import android.platform.test.flag.junit.SetFlagsRule
-import android.stats.style.StyleEnums.APP_ICON_STYLE_THEMED
-import android.stats.style.StyleEnums.APP_ICON_STYLE_UNSPECIFIED
 import androidx.test.filters.SmallTest
 import com.android.customization.model.grid.FakeShapeGridManager
 import com.android.customization.module.logging.TestThemesUserEventLogger
@@ -42,6 +40,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -236,26 +235,29 @@ class AppIconPickerViewModelTest {
         }
 
     @Test
-    fun previewingIconStyle_shouldBeDefault() =
+    fun previewingThemedIconHomeAndDrawer_shouldBeFalseByDefault() =
         testScope.runTest {
-            val previewingIconStyle = collectLastValue(underTest.previewingIconStyle)
+            val previewingHome = collectLastValue(underTest.previewingIsThemedIconOnHomeEnabled)
+            val previewingDrawer = collectLastValue(underTest.previewingIsThemedIconInDrawerEnabled)
 
-            assertThat(previewingIconStyle()).isEqualTo(ThemePickerIconStyle.DEFAULT)
+            assertThat(previewingHome()).isFalse()
+            assertThat(previewingDrawer()).isFalse()
         }
 
     @Test
-    fun iconStyleAndShapeOnApply_shouldBeNonnull_whenIconStyleSelected() =
+    fun iconStyleAndShapeOnApply_shouldBeNonnull_whenHomeOrDrawerChanged() =
         testScope.runTest {
-            val styleOptions = collectLastValue(underTest.styleOptions)
-            val onMinimalOptionClick =
-                styleOptions()?.get(1)?.onClicked?.let { collectLastValue(it) }
-            checkNotNull(onMinimalOptionClick)
             val onApply = collectLastValue(underTest.iconStyleAndShapeOnApply)
 
             assertThat(onApply()).isNull()
 
-            onMinimalOptionClick()?.invoke()
+            underTest.setThemedIconOnHomeEnabled(true)
+            assertThat(onApply()).isNotNull()
 
+            underTest.setThemedIconOnHomeEnabled(false)
+            assertThat(onApply()).isNull()
+
+            underTest.setThemedIconInDrawerEnabled(true)
             assertThat(onApply()).isNotNull()
         }
 
@@ -273,53 +275,75 @@ class AppIconPickerViewModelTest {
         }
 
     @Test
-    fun iconStyleAndShapeOnApply_completesOnSuccess() =
+    fun iconStyleAndShapeOnApply_completesOnSuccess_homeAndDrawer() =
         testScope.runTest {
-            val styleOptions = collectLastValue(underTest.styleOptions)
-            val onMinimalOptionClick =
-                styleOptions()?.get(1)?.onClicked?.let { collectLastValue(it) }
-            checkNotNull(onMinimalOptionClick)
             val onApply = collectLastValue(underTest.iconStyleAndShapeOnApply)
-            val selectedIconStyle = collectLastValue(underTest.selectedIconStyle)
-            assertThat(selectedIconStyle()).isEqualTo(ThemePickerIconStyle.DEFAULT)
+            val isHomeThemed = collectLastValue(underTest.isThemedIconOnHomeEnabled)
+            val isDrawerThemed = collectLastValue(underTest.isThemedIconInDrawerEnabled)
+            assertThat(isHomeThemed()).isFalse()
+            assertThat(isDrawerThemed()).isFalse()
 
-            onMinimalOptionClick()?.invoke()
+            underTest.setThemedIconOnHomeEnabled(true)
             onApply()?.invoke()
+            assertThat(isHomeThemed()).isTrue()
+            assertThat(isDrawerThemed()).isFalse()
 
-            assertThat(selectedIconStyle()).isEqualTo(ThemePickerIconStyle.MONOCHROME)
+            underTest.setThemedIconInDrawerEnabled(true)
+            onApply()?.invoke()
+            assertThat(isHomeThemed()).isTrue()
+            assertThat(isDrawerThemed()).isTrue()
+
+            underTest.setThemedIconOnHomeEnabled(false)
+            onApply()?.invoke()
+            assertThat(isHomeThemed()).isFalse()
+            assertThat(isDrawerThemed()).isTrue()
         }
 
     @Test
-    fun iconStyleAndShapeOnApply_completesOnFailure() =
+    fun iconStyleAndShapeOnApply_switchingHomeOnlyToDrawerOnly_doesNotPassThroughOff() =
         testScope.runTest {
-            val styleOptions = collectLastValue(underTest.styleOptions)
-            val onMinimalOptionClick =
-                styleOptions()?.get(1)?.onClicked?.let { collectLastValue(it) }
-            checkNotNull(onMinimalOptionClick)
             val onApply = collectLastValue(underTest.iconStyleAndShapeOnApply)
-            val selectedIconStyle = collectLastValue(underTest.selectedIconStyle)
-            assertThat(selectedIconStyle()).isEqualTo(ThemePickerIconStyle.DEFAULT)
-            iconStyleRepository.shouldApplySuccessfully = false
+            val isHomeThemed = collectLastValue(underTest.isThemedIconOnHomeEnabled)
+            val isDrawerThemed = collectLastValue(underTest.isThemedIconInDrawerEnabled)
 
-            onMinimalOptionClick()?.invoke()
+            underTest.setThemedIconOnHomeEnabled(true)
             onApply()?.invoke()
+            assertThat(isHomeThemed()).isTrue()
+            assertThat(isDrawerThemed()).isFalse()
 
-            assertThat(selectedIconStyle()).isEqualTo(ThemePickerIconStyle.DEFAULT)
+            val transitions = mutableListOf<Pair<Boolean, Boolean>>()
+            val collectorJob =
+                backgroundScope.launch {
+                    combine(
+                            iconStyleRepository.isThemedIconOnHomeActivated,
+                            iconStyleRepository.isThemedIconInDrawerActivated,
+                            ::Pair,
+                        )
+                        .collect { transitions.add(it) }
+                }
+            runCurrent()
+            transitions.clear()
+
+            underTest.setThemedIconOnHomeEnabled(false)
+            underTest.setThemedIconInDrawerEnabled(true)
+            onApply()?.invoke()
+            runCurrent()
+            collectorJob.cancel()
+
+            assertThat(isHomeThemed()).isFalse()
+            assertThat(isDrawerThemed()).isTrue()
+            assertThat(transitions).doesNotContain(false to false)
         }
 
     @Test
     fun iconStyleAndShapeOnApply_completesOnTimeOut() =
         testScope.runTest {
-            val styleOptions = collectLastValue(underTest.styleOptions)
-            val onMinimalOptionClick =
-                styleOptions()?.get(1)?.onClicked?.let { collectLastValue(it) }
-            checkNotNull(onMinimalOptionClick)
             val onApply = collectLastValue(underTest.iconStyleAndShapeOnApply)
-            val selectedIconStyle = collectLastValue(underTest.selectedIconStyle)
-            assertThat(selectedIconStyle()).isEqualTo(ThemePickerIconStyle.DEFAULT)
+            val isHomeThemed = collectLastValue(underTest.isThemedIconOnHomeEnabled)
+            assertThat(isHomeThemed()).isFalse()
             iconStyleRepository.shouldUpdateSuccessfully = false
 
-            onMinimalOptionClick()?.invoke()
+            underTest.setThemedIconOnHomeEnabled(true)
             val job = testScope.launch { onApply()?.invoke() }
 
             assertThat(job.isActive).isTrue()
@@ -356,43 +380,49 @@ class AppIconPickerViewModelTest {
         }
 
     @Test
-    fun iconStyleAndShapeOnApply_logs_default() =
+    fun iconStyleAndShapeOnApply_logs_overallThemedState() =
         testScope.runTest {
-            val styleOptions = collectLastValue(underTest.styleOptions)
-            val onMinimalOptionClick =
-                styleOptions()?.get(1)?.onClicked?.let { collectLastValue(it) }
-            checkNotNull(onMinimalOptionClick)
-            val onDefaultOptionClick =
-                styleOptions()?.get(0)?.onClicked?.let { collectLastValue(it) }
-            checkNotNull(onDefaultOptionClick)
             val onApply = collectLastValue(underTest.iconStyleAndShapeOnApply)
-            val selectedIconStyle = collectLastValue(underTest.selectedIconStyle)
-            // Apply monochrome option first to enable applying default option
-            onMinimalOptionClick()?.invoke()
-            onApply()?.invoke()
-            assertThat(selectedIconStyle()).isEqualTo(ThemePickerIconStyle.MONOCHROME)
+            val isHomeThemed = collectLastValue(underTest.isThemedIconOnHomeEnabled)
+            val isDrawerThemed = collectLastValue(underTest.isThemedIconInDrawerEnabled)
+            assertThat(isHomeThemed()).isFalse()
+            assertThat(isDrawerThemed()).isFalse()
 
-            onDefaultOptionClick()?.invoke()
+            // Drawer-only enabled logs true.
+            underTest.setThemedIconInDrawerEnabled(true)
             onApply()?.invoke()
+            assertThat(logger.useThemedIcon).isTrue()
 
-            assertThat(logger.iconStyle).isEqualTo(APP_ICON_STYLE_UNSPECIFIED)
+            // Enabling home as well stays true.
+            underTest.setThemedIconOnHomeEnabled(true)
+            onApply()?.invoke()
+            assertThat(logger.useThemedIcon).isTrue()
+
+            // Turning home off while drawer remains on still logs true.
+            underTest.setThemedIconOnHomeEnabled(false)
+            onApply()?.invoke()
+            assertThat(logger.useThemedIcon).isTrue()
+
+            // Turning drawer off too logs false.
+            underTest.setThemedIconInDrawerEnabled(false)
+            onApply()?.invoke()
+            assertThat(logger.useThemedIcon).isFalse()
         }
 
     @Test
-    fun iconStyleAndShapeOnApply_logs_monochrome() =
+    fun resetPreview2_clearsHomeAndDrawerOverrides() =
         testScope.runTest {
-            val styleOptions = collectLastValue(underTest.styleOptions)
-            val onMinimalOptionClick =
-                styleOptions()?.get(1)?.onClicked?.let { collectLastValue(it) }
-            checkNotNull(onMinimalOptionClick)
-            val onApply = collectLastValue(underTest.iconStyleAndShapeOnApply)
-            val selectedIconStyle = collectLastValue(underTest.selectedIconStyle)
-            assertThat(selectedIconStyle()).isEqualTo(ThemePickerIconStyle.DEFAULT)
+            val previewingHome = collectLastValue(underTest.previewingIsThemedIconOnHomeEnabled)
+            val previewingDrawer = collectLastValue(underTest.previewingIsThemedIconInDrawerEnabled)
 
-            onMinimalOptionClick()?.invoke()
-            onApply()?.invoke()
+            underTest.setThemedIconOnHomeEnabled(true)
+            underTest.setThemedIconInDrawerEnabled(true)
+            assertThat(previewingHome()).isTrue()
+            assertThat(previewingDrawer()).isTrue()
 
-            assertThat(logger.iconStyle).isEqualTo(APP_ICON_STYLE_THEMED)
+            underTest.resetPreview2()
+            assertThat(previewingHome()).isFalse()
+            assertThat(previewingDrawer()).isFalse()
         }
 
     @Test
@@ -622,25 +652,57 @@ class AppIconPickerViewModelTest {
                     collectLastValue(it)
                 }
             checkNotNull(on4SidedCookieOptionClick)
-            val styleOptions = collectLastValue(underTest.styleOptions)
-            val minimalOption = styleOptions()?.get(1)
-            val onMinimalOptionClick = minimalOption?.onClicked?.let { collectLastValue(it) }
-            checkNotNull(onMinimalOptionClick)
+
+            assertThat(summary()?.iconStyleModel?.iconStyle).isEqualTo(ThemePickerIconStyle.DEFAULT)
+            assertThat(summary()?.description?.asString(appContext))
+                .contains(appContext.getString(R.string.themed_icon_scope_off))
 
             on4SidedCookieOptionClick()?.invoke()
-            onMinimalOptionClick()?.invoke()
+            underTest.setThemedIconOnHomeEnabled(true)
             onApply()?.invoke()
 
-            val currentSummary = summary()
-            assertThat(currentSummary?.iconShape)
+            val homeSummary = summary()
+            assertThat(homeSummary?.iconShape)
                 .isEqualTo(
                     ShapeIconViewModel(
                         FakeShapeGridManager.FOUR_SIDED_COOKIE_KEY,
                         FakeShapeGridManager.FOUR_SIDED_COOKIE_PATH,
                     )
                 )
-            assertThat(currentSummary?.description?.asString(appContext)).matches(".+,.+")
-            assertThat(currentSummary?.iconStyleModel).isEqualTo(minimalOption.payload)
+            assertThat(homeSummary?.description?.asString(appContext))
+                .isEqualTo(
+                    appContext.getString(
+                        R.string.app_icons_description,
+                        appContext.getString(R.string.themed_icon_scope_home),
+                        FakeShapeGridManager.FOUR_SIDED_COOKIE_TITLE,
+                    )
+                )
+            assertThat(homeSummary?.iconStyleModel?.iconStyle)
+                .isEqualTo(ThemePickerIconStyle.MONOCHROME)
+
+            underTest.setThemedIconInDrawerEnabled(true)
+            onApply()?.invoke()
+            assertThat(summary()?.description?.asString(appContext))
+                .isEqualTo(
+                    appContext.getString(
+                        R.string.app_icons_description,
+                        appContext.getString(R.string.themed_icon_scope_home_and_drawer),
+                        FakeShapeGridManager.FOUR_SIDED_COOKIE_TITLE,
+                    )
+                )
+
+            underTest.setThemedIconOnHomeEnabled(false)
+            onApply()?.invoke()
+            assertThat(summary()?.description?.asString(appContext))
+                .isEqualTo(
+                    appContext.getString(
+                        R.string.app_icons_description,
+                        appContext.getString(R.string.themed_icon_scope_drawer),
+                        FakeShapeGridManager.FOUR_SIDED_COOKIE_TITLE,
+                    )
+                )
+            assertThat(summary()?.iconStyleModel?.iconStyle)
+                .isEqualTo(ThemePickerIconStyle.MONOCHROME)
         }
 
     @Test

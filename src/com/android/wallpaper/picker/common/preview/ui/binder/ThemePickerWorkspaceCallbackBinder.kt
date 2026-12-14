@@ -30,7 +30,6 @@ import com.android.customization.model.grid.DefaultShapeGridManager.Companion.CO
 import com.android.customization.model.grid.DefaultShapeGridManager.Companion.COL_SHAPE_KEY
 import com.android.customization.picker.clock.ui.view.ClockViewFactory
 import com.android.customization.picker.color.data.util.MaterialColorsGenerator
-import com.android.customization.picker.icon.shared.model.ThemePickerIconStyle
 import com.android.systemui.shared.keyguard.shared.model.KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_END
 import com.android.systemui.shared.keyguard.shared.model.KeyguardQuickAffordanceSlots.SLOT_ID_BOTTOM_START
 import com.android.systemui.shared.quickaffordance.shared.model.KeyguardPreviewConstants.KEY_HIDE_SMART_SPACE
@@ -313,31 +312,20 @@ constructor(
                                 }
                             }
 
-                            if (BaseFlags.get(context).isExtendibleThemeManager()) {
-                                launch {
-                                    viewModel.appIconPickerViewModel.previewingIconStyle.collect {
-                                        safeSendMessage(
-                                            workspaceCallback,
-                                            MESSAGE_ID_UPDATE_ICON_THEMED,
-                                            Bundle().apply {
-                                                putBoolean(
-                                                    KEY_BOOLEAN_VALUE,
-                                                    it == ThemePickerIconStyle.MONOCHROME,
-                                                )
-                                            },
-                                        )
-                                    }
-                                }
-                            } else {
-                                launch {
+                            val previewingHomeThemed =
+                                if (BaseFlags.get(context).isExtendibleThemeManager()) {
+                                    viewModel.appIconPickerViewModel
+                                        .previewingIsThemedIconOnHomeEnabled
+                                } else {
                                     viewModel.appIconPickerViewModel.previewingIsThemeIconEnabled
-                                        .collect {
-                                            safeSendMessage(
-                                                workspaceCallback,
-                                                MESSAGE_ID_UPDATE_ICON_THEMED,
-                                                Bundle().apply { putBoolean(KEY_BOOLEAN_VALUE, it) },
-                                            )
-                                        }
+                                }
+                            launch {
+                                previewingHomeThemed.collect {
+                                    safeSendMessage(
+                                        workspaceCallback,
+                                        MESSAGE_ID_UPDATE_ICON_THEMED,
+                                        Bundle().apply { putBoolean(KEY_BOOLEAN_VALUE, it) },
+                                    )
                                 }
                             }
 

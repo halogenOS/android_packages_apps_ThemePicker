@@ -406,7 +406,10 @@
     <string name="themed_icon_title" msgid="4305612684940220645">Themed icons</string>
     <string name="themed_icon_scope_off">Off</string>
     <string name="themed_icon_scope_home">Home screen</string>
+    <string name="themed_icon_scope_drawer">App drawer</string>
     <string name="themed_icon_scope_home_and_drawer">Home screen &amp; app drawer</string>
+    <string name="theme_home_screen_icons">Theme home screen icons</string>
+    <string name="theme_app_drawer_icons">Theme app drawer icons</string>
 
     <!-- Title of a section of the customization where the user can select color override for icon. [CHAR LIMIT=40] -->
     <string name="themed_icon_beta_title">Themed icons (beta)</string>

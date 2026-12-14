@@ -52,18 +52,7 @@ constructor(@ApplicationContext private val context: Context) : IconStyleViewUti
         colorUpdateViewModel: ColorUpdateViewModel,
         shouldAnimateColor: () -> Boolean,
         lifecycleOwner: LifecycleOwner,
-    ): DisposableHandle? {
-        val icon = getIcon(iconStyleModel)
-        val foregroundView = view.requireViewById<ImageView>(R.id.app_icon)
-        IconViewBinder.bind(foregroundView, icon)
-        return bindIconColors(
-            iconStyleModel,
-            icon,
-            colorUpdateViewModel,
-            shouldAnimateColor,
-            lifecycleOwner,
-        )
-    }
+    ): DisposableHandle? = null
 
     override fun bindShapeIconPreview(
         view: View,

@@ -30,35 +30,76 @@
         android:clipToPadding="false"
         android:clipChildren="false">
 
-        <FrameLayout
+        <LinearLayout
             android:id="@+id/app_icon_style_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:clipToPadding="false"
-            android:clipChildren="false">
+            android:paddingHorizontal="@dimen/floating_sheet_content_horizontal_padding"
+            android:orientation="vertical">
 
-            <!--
-            This is just an invisible placeholder put in place so that the parent keeps its height
-            stable as the RecyclerView updates from 0 items to N items. Keeping it stable allows the
-            layout logic to keep the size of the preview container stable as well, which bodes well
-            for setting up the SurfaceView for remote rendering without changing its size after the
-            content is loaded into the RecyclerView.
-
-            It's critical for any TextViews inside the included layout to have text.
-            -->
-            <include
-                android:id="@+id/icon_style_option_placeholder"
-                layout="@layout/icon_style_option2"
-                android:visibility="invisible" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/icon_style_options"
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:id="@+id/theme_home_icons_row"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:clipToPadding="false"
-                android:clipChildren="false" />
-        </FrameLayout>
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/CustomizationOptionEntryTitleTextStyle"
+                    android:id="@+id/theme_home_icons_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/theme_home_screen_icons"
+                    android:layout_marginEnd="@dimen/floating_sheet_clock_style_clock_size_text_margin_end" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/SettingslibSwitchStyle.Expressive"
+                    android:id="@+id/theme_home_icons_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0"
+                    android:focusable="false"
+                    android:importantForAccessibility="no"
+                    android:theme="@style/Theme.Material3.DynamicColors.DayNight" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/theme_drawer_icons_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/floating_sheet_app_icon_switch_row_spacing"
+                android:minHeight="48dp"
+                android:gravity="center_vertical"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/CustomizationOptionEntryTitleTextStyle"
+                    android:id="@+id/theme_drawer_icons_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/theme_app_drawer_icons"
+                    android:layout_marginEnd="@dimen/floating_sheet_clock_style_clock_size_text_margin_end" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    style="@style/SettingslibSwitchStyle.Expressive"
+                    android:id="@+id/theme_drawer_icons_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="0"
+                    android:focusable="false"
+                    android:importantForAccessibility="no"
+                    android:theme="@style/Theme.Material3.DynamicColors.DayNight" />
+            </LinearLayout>
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

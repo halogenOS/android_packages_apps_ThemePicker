@@ -787,7 +787,6 @@ constructor(private val defaultCustomizationOptionsBinder: DefaultCustomizationO
                 AppIconFloatingSheetBinder.bind(
                     it,
                     optionsViewModel,
-                    iconStyleViewUtil,
                     colorUpdateViewModel,
                     lifecycleOwner,
                     Dispatchers.IO,
