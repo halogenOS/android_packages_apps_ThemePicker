@@ -40,6 +40,7 @@ import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.customization.ui.binder.FloatingSheetHeightAnimationBinder
 import com.android.wallpaper.customization.ui.binder.SwitchColorBinder
+import com.android.wallpaper.customization.ui.binder.tintDimmedWhenDisabled
 import com.android.wallpaper.customization.ui.util.ThemePickerCustomizationOptionUtil.ThemePickerHomeCustomizationOption.APP_ICONS
 import com.android.customization.picker.icon.ui.viewmodel.AppIconPickerViewModel
 import com.android.wallpaper.customization.ui.viewmodel.ThemePickerCustomizationOptionsViewModel
@@ -48,6 +49,7 @@ import com.android.wallpaper.picker.customization.ui.view.FloatingToolbar
 import com.android.wallpaper.picker.customization.ui.view.adapter.FloatingToolbarTabAdapter
 import com.android.wallpaper.picker.customization.ui.viewmodel.ColorUpdateViewModel
 import com.android.wallpaper.picker.option.ui.adapter.OptionItemAdapter2
+import com.android.wallpaper.util.extensions.android.content.disabledAlpha
 import com.google.android.material.materialswitch.MaterialSwitch
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineDispatcher
@@ -150,6 +152,19 @@ object AppIconFloatingSheetBinder {
         val showAppLabelsSwitch = view.requireViewById<MaterialSwitch>(R.id.show_app_labels_switch)
         ColorUpdateBinder.bind(
             setColor = { color -> showAppLabelsTitle.setTextColor(color) },
+            color = colorUpdateViewModel.colorOnSurface,
+            shouldAnimate = isFloatingSheetActive,
+            lifecycleOwner = lifecycleOwner,
+        )
+        val themedIconInDrawerTitle =
+            view.requireViewById<TextView>(R.id.themed_icon_in_drawer_title)
+        val themedIconInDrawerSwitch =
+            view.requireViewById<MaterialSwitch>(R.id.themed_icon_in_drawer_switch)
+        val disabledAlpha = view.context.disabledAlpha
+        ColorUpdateBinder.bind(
+            setColor = { color ->
+                themedIconInDrawerTitle.setTextColor(tintDimmedWhenDisabled(color, disabledAlpha))
+            },
             color = colorUpdateViewModel.colorOnSurface,
             shouldAnimate = isFloatingSheetActive,
             lifecycleOwner = lifecycleOwner,
@@ -339,6 +354,37 @@ object AppIconFloatingSheetBinder {
                     launch {
                         viewModel.toggleShouldShowAppLabels.collect {
                             showAppLabelsSwitch.setOnCheckedChangeListener { _, _ -> it.invoke() }
+                        }
+                    }
+
+                    launch {
+                        var switchBinding: SwitchColorBinder.Binding? = null
+                        viewModel.previewingIsThemedIconInDrawerEnabled.collect {
+                            themedIconInDrawerSwitch.isChecked = it
+                            switchBinding?.destroy()
+                            switchBinding =
+                                SwitchColorBinder.bind(
+                                    switch = themedIconInDrawerSwitch,
+                                    isChecked = it,
+                                    colorUpdateViewModel = colorUpdateViewModel,
+                                    shouldAnimateColor = isFloatingSheetActive,
+                                    lifecycleOwner = lifecycleOwner,
+                                )
+                        }
+                    }
+
+                    launch {
+                        viewModel.toggleThemedIconInDrawer.collect {
+                            themedIconInDrawerSwitch.setOnCheckedChangeListener { _, _ ->
+                                it.invoke()
+                            }
+                        }
+                    }
+
+                    launch {
+                        viewModel.isThemedIconInDrawerSelectable.collect {
+                            themedIconInDrawerSwitch.isEnabled = it
+                            themedIconInDrawerTitle.isEnabled = it
                         }
                     }
                 } else {

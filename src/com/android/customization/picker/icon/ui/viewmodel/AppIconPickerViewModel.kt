@@ -23,6 +23,7 @@ import com.android.customization.module.logging.ThemesUserEventLogger
 import com.android.customization.picker.icon.domain.interactor.AppIconInteractor
 import com.android.customization.picker.icon.shared.model.IconStyle
 import com.android.customization.picker.icon.shared.model.IconStyleModel
+import com.android.customization.picker.icon.shared.model.ThemePickerIconStyle
 import com.android.themepicker.R
 import com.android.wallpaper.config.BaseFlags
 import com.android.wallpaper.picker.common.icon.ui.viewmodel.Icon
@@ -202,6 +203,12 @@ constructor(
             List(size = it.size, init = { index -> toStyleOptionItemViewModel(it[index]) })
         }
     val isIconStyleAvailable = iconStylesModels.map { it.size > 1 }
+    val isThemedIconInDrawerSelectable: Flow<Boolean> =
+        previewingIconStyle.map { it == ThemePickerIconStyle.MONOCHROME }
+    val toggleThemedIconInDrawer: Flow<() -> Unit> =
+        previewingIsThemedIconInDrawerEnabled.map {
+            { overridingIsThemedIconInDrawerEnabled.value = !it }
+        }
 
     //// App labels
     private val overridingShouldShowAppLabels = MutableStateFlow<Boolean?>(null)
@@ -539,6 +546,7 @@ constructor(
         overridingShapeKey.value = null
         overridingIconStyle.value = null
         overridingShouldShowAppLabels.value = null
+        overridingIsThemedIconInDrawerEnabled.value = null
         _selectedTab.value = Tab.STYLE
     }
 

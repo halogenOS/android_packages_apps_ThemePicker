@@ -289,20 +289,20 @@ constructor(
                     FONT -> fontPickerViewModel.onApply
                     APP_ICONS ->
                         alwaysCompleting(
-                            if (BaseFlags.get(appContext).isExtendibleThemeManager()) {
-                                appIconPickerViewModel.iconStyleAndShapeOnApply
-                            } else {
-                                combine(
-                                    appIconPickerViewModel.shapeAndThemedIconOnApply,
-                                    appIconPickerViewModel.drawerOnApply,
-                                ) { baseOnApply, drawerOnApply ->
-                                    if (baseOnApply == null && drawerOnApply == null) {
-                                        null
-                                    } else {
-                                        {
-                                            baseOnApply?.invoke()
-                                            drawerOnApply?.invoke()
-                                        }
+                            combine(
+                                if (BaseFlags.get(appContext).isExtendibleThemeManager()) {
+                                    appIconPickerViewModel.iconStyleAndShapeOnApply
+                                } else {
+                                    appIconPickerViewModel.shapeAndThemedIconOnApply
+                                },
+                                appIconPickerViewModel.drawerOnApply,
+                            ) { baseOnApply, drawerOnApply ->
+                                if (baseOnApply == null && drawerOnApply == null) {
+                                    null
+                                } else {
+                                    {
+                                        baseOnApply?.invoke()
+                                        drawerOnApply?.invoke()
                                     }
                                 }
                             }

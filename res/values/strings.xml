@@ -407,6 +407,8 @@
     <string name="themed_icon_scope_off">Off</string>
     <string name="themed_icon_scope_home">Home screen</string>
     <string name="themed_icon_scope_home_and_drawer">Home screen &amp; app drawer</string>
+    <!-- Title of a toggle that also applies the selected icon style to the app drawer. [CHAR LIMIT=35] -->
+    <string name="themed_icon_in_app_drawer">Also apply to app drawer</string>
 
     <!-- Title of a section of the customization where the user can select color override for icon. [CHAR LIMIT=40] -->
     <string name="themed_icon_beta_title">Themed icons (beta)</string>
